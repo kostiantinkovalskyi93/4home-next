@@ -94,19 +94,16 @@
 }
 
 .heroContent {
+  container-type: inline-size;
   min-width: 0;
 }
 
 .heroTitle {
   color: var(--color-text);
 
-  font-size: clamp(
-    72px,
-    7.8vw,
-    126px
-  );
+  font-size: min(16cqi, 104px);
   font-weight: 500;
-  line-height: 0.84;
+  line-height: 1.02;
 
   letter-spacing: -0.075em;
 }
@@ -751,17 +748,17 @@
   gap: 18px;
 }
 
-.projectsGrid > *:nth-child(1) {
+.projectsGrid > *:nth-child(3n + 1) {
   grid-column: span 7;
 }
 
-.projectsGrid > *:nth-child(2) {
+.projectsGrid > *:nth-child(3n + 2) {
   grid-column: span 5;
 
   padding-top: 50px;
 }
 
-.projectsGrid > *:nth-child(3),
+.projectsGrid > *:nth-child(3n + 3),
 .projectWideReveal {
   grid-column: 1 / -1;
 }
@@ -815,7 +812,7 @@
     linear-gradient(
       180deg,
       rgba(12, 12, 12, 0.02) 40%,
-      rgba(12, 12, 12, 0.43) 100%
+      rgba(12, 12, 12, 0.92) 100%
     );
 
   opacity: 0.82;
@@ -843,12 +840,14 @@
 
   gap: 20px;
 
-  color: rgba(255, 255, 255, 0.76);
+  color: rgba(255, 255, 255, 1);
 
-  font-size: 8px;
+  font-size: clamp(16px, 1.5vw, 24px);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
   font-weight: 700;
 
-  letter-spacing: 0.14em;
+  letter-spacing: -0.02em;
 }
 
 .projectArrow {
@@ -1178,14 +1177,6 @@
     max-width: 760px;
   }
 
-  .heroTitle {
-    font-size: clamp(
-      76px,
-      11vw,
-      108px
-    );
-  }
-
   .heroLower {
     max-width: 600px;
   }
@@ -1294,15 +1285,6 @@
     padding-bottom: 28px;
   }
 
-  .heroTitle {
-    font-size: clamp(
-      57px,
-      16vw,
-      76px
-    );
-    line-height: 0.86;
-  }
-
   .heroLower {
     margin-top: 26px;
   }
@@ -1337,8 +1319,7 @@
     right: 14px;
     bottom: 13px;
     left: 14px;
-
-    font-size: 7px;
+    gap: 12px;
   }
 
   .heroFooter {
@@ -1496,9 +1477,9 @@
     gap: 12px;
   }
 
-  .projectsGrid > *:nth-child(1),
-  .projectsGrid > *:nth-child(2),
-  .projectsGrid > *:nth-child(3),
+  .projectsGrid > *:nth-child(3n + 1),
+  .projectsGrid > *:nth-child(3n + 2),
+  .projectsGrid > *:nth-child(3n + 3),
   .projectWideReveal {
     grid-column: auto;
 
@@ -1531,8 +1512,7 @@
     right: 14px;
     bottom: 13px;
     left: 14px;
-
-    font-size: 7px;
+    gap: 12px;
   }
 
   .projectArrow {
@@ -1625,10 +1605,6 @@
     );
   }
 
-  .heroTitle {
-    font-size: 53px;
-  }
-
   .heroGrid {
     gap: 26px;
 
@@ -1690,6 +1666,102 @@
   .ctaButton,
   .ctaButton > span:last-child,
   .phoneLink {
+    transition: none;
+  }
+}
+.heroContent:only-child {
+  grid-column: 1 / -1;
+}
+
+.heroTitle span {
+  display: block;
+}
+
+.portfolio {
+  scroll-margin-top: 84px;
+}
+
+.projectsGrid > :last-child:nth-child(3n + 1) {
+  grid-column: 1 / -1;
+}
+
+.questions {
+  padding-block: clamp(40px, 6vw, 92px);
+}
+
+.projectMeta > span:first-child {
+  flex: none;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.projectMeta > span:last-child {
+  min-width: 0;
+  text-align: right;
+}
+
+.questionGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: clamp(36px, 6vw, 96px);
+  align-items: start;
+}
+
+.questions h2 {
+  margin-block: 20px 28px;
+  font-size: clamp(36px, 4.6vw, 72px);
+  line-height: 1.02;
+}
+
+.questions h2 span {
+  display: block;
+}
+
+.questions button {
+  font-family: inherit;
+  transition: background-color 250ms ease;
+}
+
+.questions button > span:nth-child(2) {
+  transition: color 250ms ease, transform 300ms ease;
+}
+
+.questions button[aria-expanded="true"] > span:nth-child(2),
+.questions button:focus-visible > span:nth-child(2) {
+  color: var(--color-accent);
+}
+
+.questions article > div {
+  transition: grid-template-rows 380ms cubic-bezier(.22,.7,.25,1), opacity 280ms ease;
+}
+
+@media (hover: hover) {
+  .questions button:hover {
+    background-color: rgba(133, 88, 55, 0.045);
+  }
+
+  .questions button:hover > span:nth-child(2) {
+    color: var(--color-accent);
+    transform: translateX(4px);
+  }
+}
+
+@media (max-width: 900px) {
+  .questionGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+
+  .questions h2 {
+    font-size: clamp(36px, 10vw, 58px);
+    margin-block: 14px 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .questions button,
+  .questions button > span,
+  .questions article > div {
     transition: none;
   }
 }

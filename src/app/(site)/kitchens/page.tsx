@@ -1,3 +1,4 @@
+import { FaqAccordion } from "@/components/home/FaqAccordion";
 import type { Metadata } from "next";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import Image from "next/image";
@@ -109,6 +110,24 @@ const planningItems = [
 ];
 
 
+const kitchenQuestions = [
+  {
+    question: "Від чого залежить вартість кухні?",
+    answer:
+      "Навіть у двох кухонь однакової довжини ціна може відрізнятися. Наприклад, для тумби з трьома шухлядами потрібні три комплекти напрямних, а для тумби з полицями й дверцятами — петлі. У розрахунку також враховуємо кількість і розміри секцій, матеріали фасадів та стільниці, фурнітуру й монтаж.",
+  },
+  {
+    question: "Що надіслати для попереднього розрахунку?",
+    answer:
+      "Додайте фото кухні або ескіз із приблизною довжиною стін. Позначте, де мають бути мийка, холодильник і варильна поверхня. Якщо вже обрали техніку, вкажіть моделі або розміри. Це допоможе підібрати ширину секцій.",
+  },
+  {
+    question: "Чи виїжджаєте на замір за межі Києва?",
+    answer:
+      "Працюємо у Києві та передмісті. У заявці вкажіть населений пункт, щоб ми могли уточнити умови виїзду й доставки.",
+  },
+];
+
 const projectLayouts = ["large", "small", "wide"] as const;
 
 
@@ -155,19 +174,16 @@ export default async function KitchensPage() {
   const portfolioProjects = await getPublishedPortfolioProjects();
   const kitchenProjects = portfolioProjects
     .filter((project) => project.category === "Кухні")
-    .slice(-3)
     .reverse();
   const projects = kitchenProjects.map((project, index) => ({
     number: String(index + 1).padStart(2, "0"),
     image: project.coverImage,
-    alt: `${project.title} — 4HOME`,
-    className: projectLayouts[index] ?? "small",
+    title: project.title,
+    className: projectLayouts[index % projectLayouts.length],
     href: `/portfolio/${project.slug}`,
   }));
   const heroProject = kitchenProjects[0];
-  if (!heroProject) {
-    throw new Error("Немає опублікованих робіт для цієї категорії.");
-  }
+
 
   return (
     <>
@@ -192,7 +208,7 @@ export default async function KitchensPage() {
                 className={`${styles.heroEntrance} ${styles.heroEntranceOne}`}
               >
                 <p className={styles.eyebrow}>
-                  КУХНІ НА ЗАМОВЛЕННЯ
+                  4HOME / КУХНІ
                 </p>
               </div>
 
@@ -211,11 +227,7 @@ export default async function KitchensPage() {
                   className={`${styles.heroEntrance} ${styles.heroEntranceThree}`}
                 >
                   <h1 className={styles.heroTitle}>
-                    Кухня,
-                    <br />
-                    створена
-                    <br />
-                    <span>під простір.</span>
+                    Кухні на замовлення <span>у Києві</span>
                   </h1>
                 </div>
 
@@ -223,9 +235,9 @@ export default async function KitchensPage() {
                   className={`${styles.heroLower} ${styles.heroEntrance} ${styles.heroEntranceFour}`}
                 >
                   <p className={styles.heroText}>
-                    Індивідуальне планування, розміри,
-                    матеріали та наповнення — відповідно до
-                    вашого приміщення і способу життя.
+                    Проєктуємо кухні під розміри приміщення та вашу
+                    техніку. Виготовляємо, доставляємо й монтуємо
+                    у Києві та передмісті.
                   </p>
 
                   <div className={styles.heroActions}>
@@ -238,40 +250,42 @@ export default async function KitchensPage() {
                     </Link>
 
                     <Link
-                      href="/portfolio"
+                      href={heroProject ? "#kitchen-projects" : "/portfolio"}
                       className={styles.textButton}
                     >
-                      Переглянути роботи
+                      {heroProject ? "Переглянути кухні" : "Переглянути роботи"}
                       <span aria-hidden="true">↗</span>
                     </Link>
                   </div>
                 </div>
               </div>
 
-              <div
-                className={`${styles.heroVisual} ${styles.heroEntrance} ${styles.heroEntranceFive}`}
-              >
-                <div className={styles.heroImageFrame}>
-                  <Image
-                    src={heroProject.coverImage}
-                    alt="Кухня на замовлення у Києві"
-                    fill
-                    priority
-                    sizes="(max-width: 850px) 100vw, 58vw"
-                    className={styles.heroImage}
-                  />
+              {heroProject && (
+                <div
+                  className={`${styles.heroVisual} ${styles.heroEntrance} ${styles.heroEntranceFive}`}
+                >
+                  <div className={styles.heroImageFrame}>
+                    <Image
+                      src={heroProject.coverImage}
+                      alt={heroProject.title}
+                      fill
+                      priority
+                      sizes="(max-width: 850px) 100vw, 58vw"
+                      className={styles.heroImage}
+                    />
 
-                  <div
-                    className={styles.heroImageOverlay}
-                    aria-hidden="true"
-                  />
+                    <div
+                      className={styles.heroImageOverlay}
+                      aria-hidden="true"
+                    />
 
-                  <div className={styles.heroImageMeta}>
-                    <span>4HOME</span>
-                    <span>INDIVIDUAL KITCHEN</span>
+                    <div className={styles.heroImageMeta}>
+                      <span>4HOME</span>
+                      <span>INDIVIDUAL KITCHEN</span>
+                    </div>
                   </div>
                 </div>
-              </div>
+              )}
             </div>
 
             <div
@@ -470,97 +484,98 @@ export default async function KitchensPage() {
             PORTFOLIO
         ======================================== */}
 
-        <section className={styles.portfolio}>
-          <div
-            className={`container ${styles.pageContainer}`}
-          >
-            <div className={styles.portfolioHeader}>
-              <Reveal>
-                <div>
-                  <p className={styles.sectionEyebrow}>
-                    ВИКОНАНІ РОБОТИ
-                  </p>
+        {heroProject && (
+          <section id="kitchen-projects" className={styles.portfolio}>
+            <div
+              className={`container ${styles.pageContainer}`}
+            >
+              <div className={styles.portfolioHeader}>
+                <Reveal>
+                  <div>
+                    <p className={styles.sectionEyebrow}>
+                      ВИКОНАНІ РОБОТИ
+                    </p>
 
-                  <h2 className={styles.sectionTitle}>
-                    Кухні
-                    <br />
-                    <span>у реальних просторах.</span>
-                  </h2>
-                </div>
-              </Reveal>
+                    <h2 className={styles.sectionTitle}>
+                      Кухні
+                      <br />
+                      <span>у реальних просторах.</span>
+                    </h2>
+                  </div>
+                </Reveal>
 
-              <Reveal delay={100}>
-                <Link
-                  href="/portfolio"
-                  className={styles.textLink}
-                >
-                  Усі роботи
-                  <span aria-hidden="true">→</span>
-                </Link>
-              </Reveal>
-            </div>
-
-            <div className={styles.projectsGrid}>
-              {projects.map((project, index) => (
-                <Reveal
-                  key={project.number}
-                  delay={Math.min(index, 2) * 60}
-                  className={
-                    project.className === "wide"
-                      ? styles.projectWideReveal
-                      : undefined
-                  }
-                >
+                <Reveal delay={100}>
                   <Link
-                    href={project.href}
-                    className={`${styles.projectCard} ${
-                      project.className === "large"
-                        ? styles.projectLarge
-                        : project.className === "wide"
-                          ? styles.projectWide
-                          : styles.projectSmall
-                    }`}
+                    href="/portfolio"
+                    className={styles.textLink}
                   >
-                    <div
-                      className={styles.projectImageWrapper}
-                    >
-                      <Image
-                        src={project.image}
-                        alt={project.alt}
-                        fill
-                        sizes={
-                          project.className === "wide"
-                            ? "100vw"
-                            : "(max-width: 700px) 100vw, 55vw"
-                        }
-                        className={styles.projectImage}
-                      />
-
-                      <div
-                        className={styles.projectOverlay}
-                        aria-hidden="true"
-                      />
-
-                      <div className={styles.projectMeta}>
-                        <span>{project.number}</span>
-
-                        <span>REALIZED PROJECT</span>
-                      </div>
-
-                      <span
-                        className={styles.projectArrow}
-                        aria-hidden="true"
-                      >
-                        ↗
-                      </span>
-                    </div>
+                    Усе портфоліо
+                    <span aria-hidden="true">→</span>
                   </Link>
                 </Reveal>
-              ))}
-            </div>
-          </div>
-        </section>
+              </div>
 
+              <div className={styles.projectsGrid}>
+                {projects.map((project, index) => (
+                  <Reveal
+                    key={project.href}
+                    delay={Math.min(index, 2) * 60}
+                    className={
+                      project.className === "wide"
+                        ? styles.projectWideReveal
+                        : undefined
+                    }
+                  >
+                    <Link
+                      href={project.href}
+                      className={`${styles.projectCard} ${
+                        project.className === "large"
+                          ? styles.projectLarge
+                          : project.className === "wide"
+                            ? styles.projectWide
+                            : styles.projectSmall
+                      }`}
+                    >
+                      <div
+                        className={styles.projectImageWrapper}
+                      >
+                        <Image
+                          src={project.image}
+                          alt=""
+                          fill
+                          sizes={
+                            project.className === "wide"
+                              ? "100vw"
+                              : "(max-width: 700px) 100vw, 55vw"
+                          }
+                          className={styles.projectImage}
+                        />
+
+                        <div
+                          className={styles.projectOverlay}
+                          aria-hidden="true"
+                        />
+
+                        <div className={styles.projectMeta}>
+                          <span>{project.number}</span>
+
+                          <span>{project.title}</span>
+                        </div>
+
+                        <span
+                          className={styles.projectArrow}
+                          aria-hidden="true"
+                        >
+                          ↗
+                        </span>
+                      </div>
+                    </Link>
+                  </Reveal>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
         {/* ========================================
             PROCESS
         ======================================== */}
@@ -619,6 +634,21 @@ export default async function KitchensPage() {
                 </Reveal>
               ))}
             </div>
+          </div>
+        </section>
+
+        <section className={styles.questions}>
+          <div className={`container ${styles.pageContainer} ${styles.questionGrid}`}>
+            <div>
+              <p className={styles.sectionEyebrow}>ПОШИРЕНІ ПИТАННЯ</p>
+              <h2 className={styles.sectionTitle}>
+                Вартість кухні <span>та замір</span>
+              </h2>
+              <Link className={styles.textLink} href="/contacts#lead-form">
+                Надіслати розміри <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+            <FaqAccordion items={kitchenQuestions} />
           </div>
         </section>
 
