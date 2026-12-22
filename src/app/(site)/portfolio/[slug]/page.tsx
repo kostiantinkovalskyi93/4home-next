@@ -1,13 +1,11 @@
+import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { ProjectDetail } from "@/components/portfolio/ProjectDetail";
 import { ProjectDetailScrollReset } from "@/components/portfolio/ProjectDetailScrollReset";
 import { getPublishedPortfolioProject } from "@/lib/portfolio-db";
-import {
-  SITE_NAME,
-  SITE_URL,
-} from "@/lib/site";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -15,22 +13,31 @@ type Props = {
 
 export const dynamic = "force-dynamic";
 
+const loadProject = cache(getPublishedPortfolioProject);
+
 function getProjectDescription(
-  title: string,
-  shortDescription: string | null,
+  project: NonNullable<Awaited<ReturnType<typeof loadProject>>>,
 ) {
-  return (
-    shortDescription ??
-    `${title}. Реалізований проєкт меблів на замовлення 4HOME у Києві та передмісті.`
-  );
+  const text = project.shortDescription?.trim() || project.solution?.trim();
+  if (text) {
+    const clean = text.replace(/\s+/g, " ");
+    return clean.length <= 180
+      ? clean
+      : clean.slice(0, 177).replace(/\s+\S*$/, "") + "…";
+  }
+  return [
+    project.title,
+    project.location,
+    project.color,
+    "Проєкт меблів на замовлення від 4HOME",
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }
 
-export async function generateMetadata({
-  params,
-}: Props): Promise<Metadata> {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const project =
-    await getPublishedPortfolioProject(slug);
+  const project = await loadProject(slug);
 
   if (!project) {
     return {
@@ -43,14 +50,9 @@ export async function generateMetadata({
   }
 
   const title = project.title;
-  const socialTitle =
-    `${project.title} — портфоліо ${SITE_NAME}`;
-  const description = getProjectDescription(
-    project.title,
-    project.shortDescription,
-  );
-  const canonical =
-    `/portfolio/${project.slug}`;
+  const socialTitle = `${project.title} — портфоліо ${SITE_NAME}`;
+  const description = getProjectDescription(project);
+  const canonical = `/portfolio/${project.slug}`;
 
   return {
     title,
@@ -81,23 +83,16 @@ export async function generateMetadata({
   };
 }
 
-export default async function Page({
-  params,
-}: Props) {
+export default async function Page({ params }: Props) {
   const { slug } = await params;
-  const project =
-    await getPublishedPortfolioProject(slug);
+  const project = await loadProject(slug);
 
   if (!project) {
     notFound();
   }
 
-  const projectUrl =
-    `${SITE_URL}/portfolio/${project.slug}`;
-  const description = getProjectDescription(
-    project.title,
-    project.shortDescription,
-  );
+  const projectUrl = `${SITE_URL}/portfolio/${project.slug}`;
+  const description = getProjectDescription(project);
 
   const projectJsonLd = {
     "@context": "https://schema.org",
@@ -106,8 +101,13 @@ export default async function Page({
     name: project.title,
     description,
     url: projectUrl,
-    image: project.images.map(
-      (image) => image.src,
+    genre: project.category,
+    image: Array.from(
+      new Set(
+        [project.coverImage, ...project.images.map(({ src }) => src)]
+          .filter(Boolean)
+          .map((src) => new URL(src, SITE_URL).href),
+      ),
     ),
     creator: {
       "@type": "LocalBusiness",
@@ -164,25 +164,19 @@ export default async function Page({
 
   return (
     <>
-      <ProjectDetailScrollReset
-        routeKey={project.slug}
-      />
+      <ProjectDetailScrollReset routeKey={project.slug} />
 
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(
-            projectJsonLd,
-          ).replace(/</g, "\\u003c"),
+          __html: JSON.stringify(projectJsonLd).replace(/</g, "\\u003c"),
         }}
       />
 
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(
-            breadcrumbJsonLd,
-          ).replace(/</g, "\\u003c"),
+          __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, "\\u003c"),
         }}
       />
 

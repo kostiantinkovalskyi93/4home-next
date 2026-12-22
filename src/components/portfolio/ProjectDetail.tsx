@@ -38,11 +38,24 @@ type Props = {
   editHref?: string;
 };
 
-export function ProjectDetail({
-  project,
-  preview = false,
-  editHref,
-}: Props) {
+export function ProjectDetail({ project, preview = false, editHref }: Props) {
+  const category = (
+    {
+      Кухні: "kitchens",
+      "Розпашні шафи": "hinged",
+      "Шафи-купе": "sliding",
+      "Інші меблі": "furniture",
+    } as Record<string, string>
+  )[project.category];
+  const categoryHref = category
+    ? "/portfolio?category=" + category
+    : "/portfolio";
+  const service =
+    category === "kitchens"
+      ? "/kitchens"
+      : category === "furniture"
+        ? "/furniture"
+        : "/wardrobes";
   const specs = [
     project.location ? ["Локація", project.location] : null,
     ["Тип меблів", project.category],
@@ -63,9 +76,7 @@ export function ProjectDetail({
 
   const normalizedTitle = project.title.trim();
   const titleLength = normalizedTitle.length;
-  const titleWordCount = normalizedTitle
-    .split(/\s+/)
-    .filter(Boolean).length;
+  const titleWordCount = normalizedTitle.split(/\s+/).filter(Boolean).length;
 
   const titleClassName =
     titleLength >= 68 || titleWordCount >= 9
@@ -91,7 +102,7 @@ export function ProjectDetail({
           <div className={styles.breadcrumbs}>
             <Link href="/portfolio">Портфоліо</Link>
             <span>/</span>
-            <span>{project.category}</span>
+            <Link href={categoryHref}>{project.category}</Link>
           </div>
 
           <div className={styles.heroGrid}>
@@ -101,7 +112,17 @@ export function ProjectDetail({
               {project.shortDescription && (
                 <p className={styles.lead}>{project.shortDescription}</p>
               )}
+            </div>
 
+            <ProjectDetailGallery
+              media={media}
+              title={project.title}
+              description={project.shortDescription}
+            />
+            <div className={styles.summary}>
+              <Link className={styles.primary} href="/contacts#lead-form">
+                Розрахувати вартість <span aria-hidden="true">→</span>
+              </Link>
               {specs.length > 0 && (
                 <dl className={styles.specs}>
                   {specs.map(([label, value]) => (
@@ -113,12 +134,6 @@ export function ProjectDetail({
                 </dl>
               )}
             </div>
-
-            <ProjectDetailGallery
-              media={media}
-              title={project.title}
-              description={project.shortDescription}
-            />
           </div>
         </div>
       </section>
@@ -128,7 +143,9 @@ export function ProjectDetail({
           <div className={styles.shell}>
             <div className={styles.storyIntro}>
               <p className={styles.eyebrow}>ІСТОРІЯ ПРОЄКТУ</p>
-              <h2>Від задачі до готового рішення.</h2>
+              <h2>
+                Як ми створювали <span>ці меблі.</span>
+              </h2>
             </div>
 
             <div className={styles.storyGrid}>
@@ -136,7 +153,7 @@ export function ProjectDetail({
                 <article className={styles.storyCard}>
                   <div className={styles.storyCardHead}>
                     <span className={styles.storyNumber}>01</span>
-                    <h3>Задача клієнта</h3>
+                    <h3>Запит клієнта</h3>
                   </div>
                   <p>{project.clientTask}</p>
                 </article>
@@ -145,7 +162,9 @@ export function ProjectDetail({
               {project.solution && (
                 <article className={styles.storyCard}>
                   <div className={styles.storyCardHead}>
-                    <span className={styles.storyNumber}>02</span>
+                    <span className={styles.storyNumber}>
+                      {project.clientTask ? "02" : "01"}
+                    </span>
                     <h3>Що реалізували</h3>
                   </div>
                   <p>{project.solution}</p>
@@ -161,36 +180,39 @@ export function ProjectDetail({
         project.features) && (
         <section className={styles.details}>
           <div className={styles.shell}>
-            <p className={styles.eyebrow}>ДЕТАЛІ ПРОЄКТУ</p>
+            <p className={styles.eyebrow}>КОМПЛЕКТАЦІЯ</p>
             <div className={styles.detailGrid}>
               <div>
                 <h2>
-                  Матеріали та
-                  <br />
-                  комплектація
+                  Деталі <span>конструкції.</span>
                 </h2>
               </div>
               <div className={styles.detailContent}>
-                {project.materials?.map((item) => (
+                {!!project.materials?.length && <h3>Матеріали</h3>}
+                {project.materials?.map((item, index) => (
                   <div
                     className={styles.detailRow}
-                    key={`m-${item.label}-${item.value}`}
+                    key={`m-${item.label}-${item.value}-${index}`}
                   >
                     <span>{item.label || "Матеріал"}</span>
                     <strong>{item.value}</strong>
                   </div>
                 ))}
-                {project.hardware?.map((item) => (
+                {!!project.hardware?.length && <h3>Фурнітура</h3>}
+                {project.hardware?.map((item, index) => (
                   <div
                     className={styles.detailRow}
-                    key={`h-${item.label}-${item.value}`}
+                    key={`h-${item.label}-${item.value}-${index}`}
                   >
                     <span>{item.label || "Фурнітура"}</span>
                     <strong>{item.value}</strong>
                   </div>
                 ))}
                 {project.features && (
-                  <p className={styles.features}>{project.features}</p>
+                  <>
+                    <h3>Особливості</h3>
+                    <p className={styles.features}>{project.features}</p>
+                  </>
                 )}
               </div>
             </div>
@@ -200,22 +222,28 @@ export function ProjectDetail({
 
       <section className={styles.cta}>
         <div className={styles.shell}>
-          <p className={styles.eyebrow}>ПОДОБАЄТЬСЯ РІШЕННЯ?</p>
-          <h2>
-            Створимо подібні меблі
-            <br />
-            для вашого простору.
-          </h2>
+          <div>
+            <p className={styles.eyebrow}>МЕБЛІ НА ЗАМОВЛЕННЯ</p>
+            <h2>
+              Подобається проєкт? <span>Обговорімо ваш.</span>
+            </h2>
+          </div>
           <div className={styles.actions}>
-            <Link
-              className={styles.primary}
-              href="/contacts#lead-form"
-            >
-              Розрахувати подібні меблі <span>→</span>
+            <p>
+              Надішліть посилання на цей проєкт і приблизні розміри. Підкажемо,
+              як адаптувати конструкцію до вашого приміщення.
+            </p>
+            <Link className={styles.primary} href="/contacts#lead-form">
+              Розрахувати вартість <span aria-hidden="true">→</span>
             </Link>
-            <Link className={styles.back} href="/portfolio">
-              ← Назад до портфоліо
+            <Link className={styles.back} href={categoryHref}>
+              Інші роботи в категорії →
             </Link>
+            {category && (
+              <Link className={styles.back} href={service}>
+                Про виготовлення меблів →
+              </Link>
+            )}
           </div>
         </div>
       </section>

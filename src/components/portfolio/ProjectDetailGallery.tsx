@@ -14,6 +14,31 @@ import { PortfolioVideoPlayer } from "./PortfolioVideoPlayer";
 
 import styles from "./ProjectDetail.module.css";
 
+const iconPaths = {
+  left: "M21 12H3 M10 5L3 12L10 19",
+  right: "M3 12H21 M14 5L21 12L14 19",
+  expand: "M5 19L19 5 M7 5H19V17",
+  close: "M5 5L19 19 M19 5L5 19",
+};
+
+function GalleryIcon({ name }: { name: keyof typeof iconPaths }) {
+  return (
+    <svg
+      className={styles.galleryIcon}
+      aria-hidden="true"
+      focusable="false"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={iconPaths[name]} />
+    </svg>
+  );
+}
+
 type ProjectDetailGalleryProps = {
   media: ProjectDetailMedia[];
   title: string;
@@ -55,18 +80,14 @@ export function ProjectDetailGallery({
     if (count < 2) return;
 
     pauseVideos();
-    setActive((current) =>
-      current === 0 ? count - 1 : current - 1,
-    );
+    setActive((current) => (current === 0 ? count - 1 : current - 1));
   }, [count, pauseVideos]);
 
   const showNext = useCallback(() => {
     if (count < 2) return;
 
     pauseVideos();
-    setActive((current) =>
-      current === count - 1 ? 0 : current + 1,
-    );
+    setActive((current) => (current === count - 1 ? 0 : current + 1));
   }, [count, pauseVideos]);
 
   const openLightbox = useCallback(() => {
@@ -101,11 +122,7 @@ export function ProjectDetailGallery({
       const start = touchStartRef.current;
       touchStartRef.current = null;
 
-      if (
-        !start ||
-        event.changedTouches.length !== 1 ||
-        count < 2
-      ) {
+      if (!start || event.changedTouches.length !== 1 || count < 2) {
         return;
       }
 
@@ -181,9 +198,7 @@ export function ProjectDetailGallery({
         lightboxRef.current?.querySelectorAll<HTMLElement>(
           'button:not([disabled]), video[controls], [href], [tabindex]:not([tabindex="-1"])',
         ) ?? [],
-      ).filter(
-        (element) => !element.hasAttribute("disabled"),
-      );
+      ).filter((element) => !element.hasAttribute("disabled"));
 
       if (!focusable.length) {
         event.preventDefault();
@@ -198,10 +213,7 @@ export function ProjectDetailGallery({
       if (event.shiftKey && current === first) {
         event.preventDefault();
         last.focus();
-      } else if (
-        !event.shiftKey &&
-        current === last
-      ) {
+      } else if (!event.shiftKey && current === last) {
         event.preventDefault();
         first.focus();
       }
@@ -215,35 +227,40 @@ export function ProjectDetailGallery({
 
     return () => {
       document.body.style.overflow = previousOverflow;
-      window.removeEventListener(
-        "keydown",
-        handleKeyDown,
-      );
+      window.removeEventListener("keydown", handleKeyDown);
 
       requestAnimationFrame(() => {
         previouslyFocusedRef.current?.focus();
       });
     };
-  }, [
-    closeLightbox,
-    lightbox,
-    showNext,
-    showPrevious,
-  ]);
+  }, [closeLightbox, lightbox, showNext, showPrevious]);
 
   if (!count) {
-    return (
-      <div className={styles.empty}>
-        Медіа проєкту готуються.
-      </div>
-    );
+    return <div className={styles.empty}>Медіа проєкту готуються.</div>;
   }
 
   const item = media[active];
+  const videos = media.filter((entry) => entry.type === "video").length;
+  const firstVideo = media.findIndex((entry) => entry.type === "video");
+  const firstPhoto = media.findIndex((entry) => entry.type === "photo");
   const isVideo = item.type === "video";
 
   return (
     <div className={styles.gallery}>
+      <div className={styles.mediaBar}>
+        <span>
+          Фото · {count - videos}
+          {videos > 0 && `　 Відео · ${videos}`}
+        </span>
+        {firstVideo >= 0 && firstPhoto >= 0 && (
+          <button
+            type="button"
+            onClick={() => selectMedia(isVideo ? firstPhoto : firstVideo)}
+          >
+            {isVideo ? "До фото" : "До відео"} <span aria-hidden="true">→</span>
+          </button>
+        )}
+      </div>
       {isVideo ? (
         <div
           className={styles.mainVideoWrap}
@@ -264,12 +281,10 @@ export function ProjectDetailGallery({
             onClick={openLightbox}
             aria-label="Відкрити відео на весь екран"
           >
-            ↗
+            <GalleryIcon name="expand" />
           </button>
 
-          <span className={styles.videoBadge}>
-            ВІДЕО
-          </span>
+          <span className={styles.videoBadge}>ВІДЕО</span>
 
           <span className={styles.counter}>
             {active + 1} / {count}
@@ -286,17 +301,14 @@ export function ProjectDetailGallery({
         >
           <Image
             src={item.src}
-            alt={item.alt}
+            alt={item.alt || title}
             fill
             priority={active === 0}
             sizes="(max-width: 900px) 100vw, (max-width: 1444px) 68vw, 920px"
           />
 
-          <span
-            className={styles.zoom}
-            aria-hidden="true"
-          >
-            ↗
+          <span className={styles.zoom} aria-hidden="true">
+            <GalleryIcon name="expand" />
           </span>
 
           <span className={styles.counter}>
@@ -316,20 +328,14 @@ export function ProjectDetailGallery({
               }}
               onClick={() => selectMedia(index)}
               className={`${styles.thumb} ${
-                index === active
-                  ? styles.thumbActive
-                  : ""
+                index === active ? styles.thumbActive : ""
               }`}
               aria-label={
                 mediaItem.type === "video"
                   ? `Відео ${index + 1}`
                   : `Фото ${index + 1}`
               }
-              aria-current={
-                index === active
-                  ? "true"
-                  : undefined
-              }
+              aria-current={index === active ? "true" : undefined}
             >
               {mediaItem.type === "video" ? (
                 <>
@@ -353,20 +359,12 @@ export function ProjectDetailGallery({
                     />
                   )}
 
-                  <span
-                    className={styles.thumbPlay}
-                    aria-hidden="true"
-                  >
+                  <span className={styles.thumbPlay} aria-hidden="true">
                     ▶
                   </span>
                 </>
               ) : (
-                <Image
-                  src={mediaItem.src}
-                  alt=""
-                  fill
-                  sizes="90px"
-                />
+                <Image src={mediaItem.src} alt="" fill sizes="90px" />
               )}
             </button>
           ))}
@@ -379,7 +377,7 @@ export function ProjectDetailGallery({
               onClick={showPrevious}
               aria-label="Попереднє медіа"
             >
-              ←
+              <GalleryIcon name="left" />
             </button>
 
             <button
@@ -387,7 +385,7 @@ export function ProjectDetailGallery({
               onClick={showNext}
               aria-label="Наступне медіа"
             >
-              →
+              <GalleryIcon name="right" />
             </button>
           </div>
         )}
@@ -408,24 +406,14 @@ export function ProjectDetailGallery({
         >
           <div className={styles.lightboxTop}>
             <div>
-              <span
-                className={styles.lightboxEyebrow}
-              >
-                4HOME / ПРОЄКТ
-              </span>
+              <span className={styles.lightboxEyebrow}>4HOME / ПРОЄКТ</span>
 
               <strong>{title}</strong>
             </div>
 
-            <div
-              className={styles.lightboxTopRight}
-            >
+            <div className={styles.lightboxTopRight}>
               <span>
-                {String(active + 1).padStart(
-                  2,
-                  "0",
-                )}{" "}
-                /{" "}
+                {String(active + 1).padStart(2, "0")} /{" "}
                 {String(count).padStart(2, "0")}
               </span>
 
@@ -436,7 +424,7 @@ export function ProjectDetailGallery({
                 onClick={closeLightbox}
                 aria-label="Закрити галерею"
               >
-                ×
+                <GalleryIcon name="close" />
               </button>
             </div>
           </div>
@@ -453,14 +441,12 @@ export function ProjectDetailGallery({
                 onClick={showPrevious}
                 aria-label="Попереднє медіа"
               >
-                ←
+                <GalleryIcon name="left" />
               </button>
             )}
 
             {isVideo ? (
-              <div
-                className={styles.lightVideoWrap}
-              >
+              <div className={styles.lightVideoWrap}>
                 <PortfolioVideoPlayer
                   ref={lightVideoRef}
                   className={styles.lightVideo}
@@ -474,7 +460,7 @@ export function ProjectDetailGallery({
               <div className={styles.lightImage}>
                 <Image
                   src={item.src}
-                  alt={item.alt}
+                  alt={item.alt || title}
                   fill
                   priority={active === 0}
                   sizes="100vw"
@@ -489,101 +475,68 @@ export function ProjectDetailGallery({
                 onClick={showNext}
                 aria-label="Наступне медіа"
               >
-                →
+                <GalleryIcon name="right" />
               </button>
             )}
           </div>
 
-          <div
-            className={styles.lightboxBottom}
-          >
+          <div className={styles.lightboxBottom}>
             <div className={styles.lightThumbs}>
-              {media.map(
-                (mediaItem, index) => (
-                  <button
-                    key={`light-${mediaItem.type}-${mediaItem.src}-${index}`}
-                    type="button"
-                    ref={(element) => {
-                      lightThumbRefs.current[
-                        index
-                      ] = element;
-                    }}
-                    onClick={() =>
-                      selectMedia(index)
-                    }
-                    className={`${styles.lightThumb} ${
-                      index === active
-                        ? styles.lightThumbActive
-                        : ""
-                    }`}
-                    aria-label={
-                      mediaItem.type === "video"
-                        ? `Показати відео ${index + 1}`
-                        : `Показати фото ${index + 1}`
-                    }
-                    aria-current={
-                      index === active
-                        ? "true"
-                        : undefined
-                    }
-                  >
-                    {mediaItem.type ===
-                    "video" ? (
-                      <>
-                        {mediaItem.posterSrc ? (
-                          <Image
-                            className={
-                              styles.thumbVideo
-                            }
-                            src={
-                              mediaItem.posterSrc
-                            }
-                            alt=""
-                            fill
-                            sizes="76px"
-                          />
-                        ) : (
-                          <video
-                            className={
-                              styles.thumbVideo
-                            }
-                            src={mediaItem.src}
-                            muted
-                            playsInline
-                            preload="none"
-                            tabIndex={-1}
-                            aria-hidden="true"
-                          />
-                        )}
-
-                        <span
-                          className={
-                            styles.thumbPlay
-                          }
+              {media.map((mediaItem, index) => (
+                <button
+                  key={`light-${mediaItem.type}-${mediaItem.src}-${index}`}
+                  type="button"
+                  ref={(element) => {
+                    lightThumbRefs.current[index] = element;
+                  }}
+                  onClick={() => selectMedia(index)}
+                  className={`${styles.lightThumb} ${
+                    index === active ? styles.lightThumbActive : ""
+                  }`}
+                  aria-label={
+                    mediaItem.type === "video"
+                      ? `Показати відео ${index + 1}`
+                      : `Показати фото ${index + 1}`
+                  }
+                  aria-current={index === active ? "true" : undefined}
+                >
+                  {mediaItem.type === "video" ? (
+                    <>
+                      {mediaItem.posterSrc ? (
+                        <Image
+                          className={styles.thumbVideo}
+                          src={mediaItem.posterSrc}
+                          alt=""
+                          fill
+                          sizes="76px"
+                        />
+                      ) : (
+                        <video
+                          className={styles.thumbVideo}
+                          src={mediaItem.src}
+                          muted
+                          playsInline
+                          preload="none"
+                          tabIndex={-1}
                           aria-hidden="true"
-                        >
-                          ▶
-                        </span>
-                      </>
-                    ) : (
-                      <Image
-                        src={mediaItem.src}
-                        alt=""
-                        fill
-                        sizes="76px"
-                      />
-                    )}
-                  </button>
-                ),
-              )}
+                        />
+                      )}
+
+                      <span className={styles.thumbPlay} aria-hidden="true">
+                        ▶
+                      </span>
+                    </>
+                  ) : (
+                    <Image src={mediaItem.src} alt="" fill sizes="76px" />
+                  )}
+                </button>
+              ))}
             </div>
 
             <div className={styles.lightMeta}>
               <strong>{title}</strong>
 
-              {description && (
-                <span>{description}</span>
-              )}
+              {description && <span>{description}</span>}
             </div>
           </div>
         </div>
