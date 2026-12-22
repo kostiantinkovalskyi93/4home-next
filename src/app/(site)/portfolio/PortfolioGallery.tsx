@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -24,7 +25,7 @@ const filters = [
   "Інші меблі",
 ] as const;
 
-type Filter = (typeof filters)[number];
+const keys = ["all", "kitchens", "hinged", "sliding", "furniture"];
 
 type Project = PublicPortfolioProject;
 
@@ -139,7 +140,7 @@ function ProjectCard({
         <div className={styles.imageWrapper}>
           <Image
             src={project.coverImage}
-            alt={project.images[0]?.alt ?? project.title}
+            alt={project.images.find((image) => image.src === project.coverImage)?.alt || project.title}
             fill
             sizes={layout.sizes}
             className={styles.image}
@@ -188,8 +189,15 @@ type PortfolioGalleryProps = {
 export function PortfolioGallery({
   projects,
 }: PortfolioGalleryProps) {
-  const [activeFilter, setActiveFilter] =
-    useState<Filter>("Усі");
+  const params = useSearchParams();
+  const activeFilter = filters[keys.indexOf(params.get("category") ?? "")] ?? "Усі";
+
+  function selectCategory(index: number) {
+    const url = new URL(window.location.href);
+    if (index === 0) url.searchParams.delete("category");
+    else url.searchParams.set("category", keys[index]);
+    window.history.replaceState(null, "", url);
+  }
 
   const visibleProjects =
     activeFilter === "Усі"
@@ -205,7 +213,7 @@ export function PortfolioGallery({
       <div className={`container ${styles.pageContainer}`}>
         <div className={styles.portfolioIntro}>
           <div className={styles.portfolioIndex}>
-            <span className={styles.indexLabel}>ВИБРАНІ РОБОТИ</span>
+            <span className={styles.indexLabel}>ПРОЄКТИ</span>
 
             <span className={styles.indexCount}>
               {String(visibleProjects.length).padStart(2, "0")}
@@ -217,7 +225,7 @@ export function PortfolioGallery({
             role="group"
             aria-label="Фільтр робіт за категоріями"
           >
-            {filters.map((filter) => {
+            {filters.map((filter, index) => {
               const isActive = activeFilter === filter;
 
               return (
@@ -230,7 +238,7 @@ export function PortfolioGallery({
                       ? styles.filterButtonActive
                       : ""
                   }`}
-                  onClick={() => setActiveFilter(filter)}
+                  onClick={() => selectCategory(index)}
                 >
                   <span>{filter}</span>
 
@@ -249,7 +257,7 @@ export function PortfolioGallery({
           aria-live="polite"
         >
           {activeFilter === "Усі"
-            ? `${visibleProjects.length} виконаних проєктів`
+            ? `Усього проєктів · ${visibleProjects.length}`
             : `${activeFilter} · ${visibleProjects.length}`}
         </p>
 

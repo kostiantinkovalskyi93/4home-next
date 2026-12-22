@@ -45,10 +45,6 @@ export default async function PortfolioPage() {
   const portfolioProjects =
     await getPublishedPortfolioProjects();
 
-  const projectCount = String(
-    portfolioProjects.length,
-  ).padStart(2, "0");
-
   const portfolioJsonLd = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
@@ -91,66 +87,17 @@ export default async function PortfolioPage() {
       <section className={styles.hero}>
         <div className={`container ${styles.pageContainer}`}>
           <div className={styles.heroTop}>
-            <div
-              className={`${styles.heroEntrance} ${styles.heroEntranceOne}`}
-            >
-              <p className={styles.eyebrow}>ПОРТФОЛІО 4HOME</p>
-            </div>
-
-            <div
-              className={`${styles.heroEntrance} ${styles.heroEntranceTwo}`}
-            >
-              <div className={styles.heroIndex}>
-                <span>SELECTED</span>
-                <span>{projectCount} WORKS</span>
-              </div>
-            </div>
+            <p className={styles.eyebrow}>4HOME / НАШІ РОБОТИ</p>
+            <div className={styles.heroIndex}>04 / PORTFOLIO</div>
           </div>
-
           <div className={styles.heroMain}>
-            <div>
-              <div
-                className={`${styles.heroEntrance} ${styles.heroEntranceThree}`}
-              >
-                <h1 className={styles.heroTitle}>
-                  Реальні
-                  <br />
-                  простори.
-                  <br />
-                  <span>Реальні меблі.</span>
-                </h1>
-              </div>
-            </div>
-
+            <h1 className={styles.heroTitle}>
+              Наші роботи <span>у Києві та передмісті.</span>
+            </h1>
             <div className={styles.heroSide}>
-              <div
-                className={`${styles.heroEntrance} ${styles.heroEntranceFour}`}
-              >
-                <p className={styles.heroText}>
-                  Кухні, шафи та інші корпусні меблі, створені під конкретне
-                  приміщення, розміри та щоденні задачі.
-                </p>
-              </div>
-
-              <div
-                className={`${styles.heroEntrance} ${styles.heroEntranceFive}`}
-              >
-                <div className={styles.heroMeta}>
-                  <span>KYIV</span>
-                  <span>2026</span>
-                  <span>INDIVIDUAL FURNITURE</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div
-            className={`${styles.heroEntrance} ${styles.heroEntranceSix}`}
-          >
-            <div className={styles.scrollCue} aria-hidden="true">
-              <span>ДИВИТИСЯ РОБОТИ</span>
-              <span className={styles.scrollLine} />
-              <span>↓</span>
+              <p className={styles.heroText}>
+                Кухні, шафи й інші меблі за індивідуальними розмірами. Оберіть категорію й відкрийте проєкт, щоб роздивитися меблі зблизька.
+              </p>
             </div>
           </div>
         </div>
@@ -158,51 +105,16 @@ export default async function PortfolioPage() {
 
       <PortfolioGallery projects={portfolioProjects} />
 
-      <section className={styles.statement}>
+      <nav className={styles.services} aria-label="Меблі на замовлення">
         <div className={`container ${styles.pageContainer}`}>
-          <Reveal>
-            <p className={styles.darkEyebrow}>НЕ КАТАЛОГ</p>
-          </Reveal>
-
-          <div className={styles.statementGrid}>
-            <Reveal delay={70}>
-              <h2 className={styles.statementTitle}>
-                Те, що ви бачите —
-                <br />
-                вже створено.
-                <br />
-                <span>Те, що створимо для вас — буде іншим.</span>
-              </h2>
-            </Reveal>
-
-            <Reveal delay={160}>
-              <div className={styles.statementContent}>
-                <p>
-                  Кожен проєкт у портфоліо створювався під конкретне
-                  приміщення. Фото показують підхід і результат, але не
-                  обмежують майбутню конструкцію, розміри, матеріали чи
-                  наповнення.
-                </p>
-
-                <Link
-                  href="/contacts#lead-form"
-                  className={styles.darkTextLink}
-                >
-                  Обговорити свій проєкт
-                  <span aria-hidden="true">→</span>
-                </Link>
-              </div>
-            </Reveal>
+          <p className={styles.sectionEyebrow}>МЕБЛІ НА ЗАМОВЛЕННЯ</p>
+          <div className={styles.serviceLinks}>
+            <Link href="/kitchens">Кухні →</Link>
+            <Link href="/wardrobes">Шафи →</Link>
+            <Link href="/furniture">Інші меблі →</Link>
           </div>
-
-          <Reveal delay={220}>
-            <div className={styles.statementRule}>
-              <span>4HOME</span>
-              <span>ONE SPACE — ONE SOLUTION</span>
-            </div>
-          </Reveal>
         </div>
-      </section>
+      </nav>
 
       <section className={styles.finalCta}>
         <div className={`container ${styles.pageContainer}`}>
@@ -213,18 +125,18 @@ export default async function PortfolioPage() {
           <div className={styles.finalCtaGrid}>
             <Reveal delay={70}>
               <h2 className={styles.finalCtaTitle}>
-                Можливо,
+                Сподобався
                 <br />
-                наступним
+                проєкт?
                 <br />
-                <span>буде ваш.</span>
+                <span>Обговорімо ваш.</span>
               </h2>
             </Reveal>
 
             <Reveal delay={160}>
               <div className={styles.finalCtaContent}>
                 <p>
-                  Надішліть фото приміщення, приблизні розміри або приклад
+                  Надішліть посилання на роботу, приблизні розміри або фото
                   меблів, які вам подобаються. Цього достатньо, щоб почати
                   обговорення.
                 </p>
