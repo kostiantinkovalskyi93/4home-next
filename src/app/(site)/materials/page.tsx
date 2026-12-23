@@ -8,14 +8,47 @@ import { CONTACTS } from "@/data/contacts";
 
 import styles from "./page.module.css";
 
-export const metadata: Metadata = {
-  title: "Матеріали для меблів на замовлення",
-  description:
-    "Матеріали та фурнітура для меблів на замовлення 4HOME: корпус, фасади, стільниці, меблеві механізми, кольори та фактури.",
-  alternates: {
-    canonical: "/materials",
-  },
+const title = "Матеріали та фурнітура для меблів на замовлення";
+const description =
+  "Як вибрати фасади, корпус, стільницю й фурнітуру для кухні або шафи. Пояснюємо, від чого залежать догляд, довговічність і ціна меблів у Києві та передмісті.";
+const social = {
+  title: title + " | 4HOME",
+  description,
+  images: ["/images/materials/material-facades.webp"],
 };
+export const metadata: Metadata = {
+  title,
+  description,
+  alternates: { canonical: "/materials" },
+  openGraph: {
+    ...social,
+    type: "website",
+    locale: "uk_UA",
+    siteName: "4HOME",
+    url: "/materials",
+  },
+  twitter: { ...social, card: "summary_large_image" },
+};
+
+function Arrow({ diagonal = false }: { diagonal?: boolean }) {
+  return (
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path
+        d={diagonal ? "M5 19L19 5M5 5H19V19" : "M3 12H21 M14 5L21 12L14 19"}
+      />
+    </svg>
+  );
+}
 
 const materialGroups = [
   {
@@ -23,8 +56,9 @@ const materialGroups = [
     label: "FACADES",
     title: "Фасади",
     description:
-      "Саме фасади найбільше впливають на візуальне сприйняття меблів. Їхній колір, фактура та пропорції підбираються під конкретний інтер’єр.",
-    meta: "Колір / фактура / пропорції",
+      "Порівняйте матову й глянцеву поверхні біля вікна. На глянці краще видно відблиски. Для кухні перевірте на зразку, наскільки легко витерти сліди пальців.",
+    cost: "На ціну фасадів впливають покриття й обробка. Порівняйте вартість гладких дверцят і фасадів із фрезеруванням.",
+
     image: "/images/materials/material-facades.webp",
     alt: "Фасади меблів на замовлення 4HOME",
     className: "facades",
@@ -34,8 +68,9 @@ const materialGroups = [
     label: "BODY",
     title: "Корпус",
     description:
-      "Корпусні матеріали підбираються з урахуванням конструкції, навантаження, внутрішнього наповнення та умов використання меблів.",
-    meta: "Конструкція / навантаження / використання",
+      "Для полиці з книжками важливі товщина плити й відстань між опорами. Якщо полиця надто довга, під вагою книжок вона може прогнутися.",
+    cost: "Додаткова перегородка збільшує витрати на матеріал і водночас дає полицям опору.",
+
     image: "/images/materials/material-body.webp",
     alt: "Корпус та внутрішнє наповнення меблів 4HOME",
     className: "body",
@@ -45,8 +80,9 @@ const materialGroups = [
     label: "WORKTOP",
     title: "Стільниці",
     description:
-      "Для кухонь і робочих поверхонь важливі не лише зовнішній вигляд, а й практичність, товщина, геометрія та взаємодія з іншими матеріалами.",
-    meta: "Поверхня / товщина / практичність",
+      "Для кухні з мийкою біля кута заздалегідь визначаємо місце стику. У плитах на деревній основі важливо захистити від води торці та краї вирізів.",
+    cost: "Порівнюйте ціну готової стільниці з обробкою країв, стиками та вирізами під мийку й варильну поверхню.",
+
     image: "/images/materials/material-worktop.webp",
     alt: "Стільниця для кухонних меблів 4HOME",
     className: "worktop",
@@ -56,38 +92,70 @@ const materialGroups = [
     label: "HARDWARE",
     title: "Фурнітура",
     description:
-      "Петлі, напрямні та механізми визначають те, як меблі працюють щодня. Підбираємо їх відповідно до конструкції та сценарію використання.",
-    meta: "Механіка / комфорт / сценарій",
+      "Шухляда з каструлями важча за шухляду зі столовими приборами. Напрямні добираємо з урахуванням ваги самої шухляди та її вмісту.",
+    cost: "На ціну впливають кількість механізмів, допустиме навантаження, повне висування й плавне закривання.",
+
     image: "/images/materials/material-hardware.webp",
     alt: "Меблева фурнітура та механізми 4HOME",
     className: "hardware",
   },
 ];
 
+const finishes = [
+  [
+    "ЛДСП",
+    "Ламінована деревостружкова плита. Для корпусу й полиць порівняйте декори та перевірте, як оброблені торці біля джерел вологи.",
+    "Товщина плити, декор і довжина крайки.",
+  ],
+  [
+    "Плівковий МДФ",
+    "Плівка повторює рельєф фрезерованого фасаду. На зразку подивіться, як вона огинає кути. Біля духовки врахуйте вимоги до монтажу техніки.",
+    "Вид плівки й складність фрезерування.",
+  ],
+  [
+    "Фарбований МДФ",
+    "Якщо підбираєте фасад у тон стіні, порівняйте зразок фарбування зі стіною при денному та вечірньому світлі. На виступах особливо важливо уникати ударів.",
+    "Форма фасаду, ступінь блиску й кількість фарбованих сторін.",
+  ],
+  [
+    "Акрил",
+    "Для гладких фасадів з акриловим покриттям оцініть відблиски та сліди від дотиків на зразку. Уточніть, чим можна очищати обрану поверхню.",
+    "Серія покриття, основа та обробка торців.",
+  ],
+  [
+    "HPL",
+    "Декоративний пластик високого тиску. Для робочої поверхні уточніть, яка під ним основа та як захищені стики й виріз під мийку.",
+    "Декор, основа, кількість стиків і вирізів.",
+  ],
+];
 const selectionItems = [
   {
     number: "01",
-    title: "Простір",
+    title: "Кухня",
+    tip: "Виміряйте найвищу каструлю разом із кришкою. Можливо, вистачить однієї глибокої шухляди, а решту зручніше зробити нижчими.",
     description:
-      "Враховуємо освітлення, площу приміщення, кольори стін, підлоги та вже наявні меблі.",
+      "Залиште місткі шухляди біля плити для важкого посуду. Там, де зберігаєте запаси в коробках, порівняйте вартість полиць і висувних кошиків.",
   },
   {
     number: "02",
-    title: "Призначення",
+    title: "Шафа",
+    tip: "Виміряйте довжину найдовшого пальта. Під короткими куртками часто залишається місце для додаткової полиці.",
     description:
-      "Матеріали для кухні, передпокою, шафи або ТВ-зони можуть мати різні вимоги до практичності.",
+      "Для речей на вішаках може вистачити штанги. Перш ніж замовляти підйомний механізм, перевірте, чи дістаєте до верхнього ряду.",
   },
   {
     number: "03",
-    title: "Візуальний баланс",
+    title: "Ванна кімната",
+    tip: "Покажіть майстру схему підключення умивальника. Так можна перевірити, чи поміститься стандартна шухляда поруч із сифоном.",
     description:
-      "Підбираємо поєднання кольорів і фактур так, щоб меблі не виглядали окремим випадковим об’єктом.",
+      "Під умивальником залиште доступ до сифона. Проста полиця може обійтися дешевше за шухляду з вирізом. В обох випадках важливо захистити торці від вологи.",
   },
   {
     number: "04",
-    title: "Бюджет",
+    title: "Вітальня",
+    tip: "Позначте на ескізі речі, які хочете виставити за склом. Це допоможе визначити ширину вітрини та кількість підсвічених полиць.",
     description:
-      "Рішення можна адаптувати за матеріалами та конструкцією, зберігши загальну логіку проєкту.",
+      "Якщо хочете акцентну вітрину, порівняйте два варіанти. Скляні дверцята й підсвічування можна передбачити в одній секції або по всій довжині шафи.",
   },
 ];
 
@@ -105,7 +173,7 @@ const hardwareBrands = [
     name: "HÄFELE",
     label: "FURNITURE HARDWARE",
     description:
-      "Меблеві механізми, комплектуючі та функціональні рішення для різних типів індивідуальних меблів.",
+      "Меблеві механізми й комплектуючі для облаштування шаф і кухонь.",
     featured: true,
   },
   {
@@ -120,8 +188,7 @@ const hardwareBrands = [
     number: "04",
     name: "GIFF",
     label: "FURNITURE HARDWARE",
-    description:
-      "Функціональна меблева фурнітура для широкого спектра повсякденних меблевих задач.",
+    description: "Фурнітура для дверцят, шухляд і полиць.",
     featured: false,
   },
   {
@@ -129,7 +196,7 @@ const hardwareBrands = [
     name: "INOXA",
     label: "FUNCTIONAL SYSTEMS",
     description:
-      "Функціональні системи та комплектуючі, зокрема для кухонних меблів і організації внутрішнього простору.",
+      "Системи зберігання для кухонних секцій, зокрема висувні кошики.",
     featured: false,
   },
   {
@@ -137,7 +204,7 @@ const hardwareBrands = [
     name: "VIRNO STYLE",
     label: "FURNITURE DETAILS",
     description:
-      "Меблева фурнітура та аксесуари для функціональних і декоративних рішень.",
+      "Ручки й аксесуари, які підбираємо до кольору та форми фасадів.",
     featured: false,
   },
 ];
@@ -146,57 +213,57 @@ const combinationItems = [
   {
     number: "01",
     title: "Тон у тон",
-    text: "Спокійне рішення, коли меблі підтримують загальну палітру приміщення.",
+    text: "Прикладіть світлий фасад до стіни вдень і ввечері. Під теплою лампою два схожі відтінки білого можуть помітно відрізнятися.",
   },
   {
     number: "02",
     title: "Контраст",
-    text: "Темні й світлі площини можуть підкреслювати архітектуру та пропорції меблів.",
+    text: "Світлі верхні секції на тлі білої стіни менш помітні. Темні нижні фасади підкреслять лінію стільниці.",
   },
   {
     number: "03",
     title: "Фактура",
-    text: "Деревні, матові та гладкі поверхні можна комбінувати для більшої глибини інтер’єру.",
+    text: "Якщо на підлозі виразний малюнок дерева, спробуйте однотонні фасади й відкриті полиці в тон підлоги.",
   },
   {
     number: "04",
     title: "Акцент",
-    text: "Іноді достатньо одного виразного матеріалу або кольору, а інші елементи залишити стриманими.",
+    text: "Щоб виділити нішу для кавомашини, повторіть у ній колір стільниці. Решту фасадів можна залишити однотонними.",
   },
 ];
 
 export default function MaterialsPage() {
   return (
-    <main>
+    <main className={styles.page}>
+      <noscript>
+        <style>{`.${styles.page} .${styles.entry}{opacity:1;transform:none}`}</style>
+      </noscript>
       {/* HERO */}
       <section className={styles.hero}>
-        <div className={`container ${styles.pageContainer} ${styles.heroInner}`}>
+        <div
+          className={`container ${styles.pageContainer} ${styles.heroInner}`}
+        >
           <div className={styles.heroTop}>
-            <p className={styles.eyebrow}>МАТЕРІАЛИ 4HOME</p>
+            <p className={styles.eyebrow}>4HOME / Матеріали</p>
 
             <div className={styles.heroIndex}>
-              <span>05</span>
+              <span>06</span>
               <span>/</span>
               <span>MATERIALS</span>
             </div>
           </div>
 
           <div className={styles.heroGrid}>
-            <Reveal>
-              <h1 className={styles.heroTitle}>
-                Матеріал —
-                <br />
-                це не просто
-                <br />
-                <span>колір поверхні.</span>
-              </h1>
-            </Reveal>
-
-            <Reveal delay={70}>
+            <h1 className={styles.heroTitle}>
+              Матеріали
+              <br />
+              та фурнітура <span>для ваших меблів.</span>
+            </h1>
+            <div>
               <div className={styles.heroSide}>
                 <p className={styles.heroText}>
-                  Важливі фактура, пропорції, практичність і те, як матеріал
-                  працює разом з усім інтер’єром.
+                  Покажемо, як вибір фасадів, стільниці й механізмів впливає на
+                  вигляд меблів, їхню довговічність і вартість.
                 </p>
 
                 <div className={styles.heroActions}>
@@ -204,17 +271,21 @@ export default function MaterialsPage() {
                     href="/contacts#lead-form"
                     className={styles.primaryButton}
                   >
-                    <span>Обговорити матеріали</span>
-                    <span aria-hidden="true">→</span>
+                    <span>Розрахувати вартість</span>
+                    <span aria-hidden="true">
+                      <Arrow />
+                    </span>
                   </Link>
 
                   <Link href="/portfolio" className={styles.textLink}>
                     Реальні роботи
-                    <span aria-hidden="true">↗</span>
+                    <span aria-hidden="true">
+                      <Arrow diagonal />
+                    </span>
                   </Link>
                 </div>
               </div>
-            </Reveal>
+            </div>
           </div>
 
           <div className={styles.heroFooter}>
@@ -232,29 +303,29 @@ export default function MaterialsPage() {
       {/* INTRO */}
       <section className={styles.intro}>
         <div className={`container ${styles.pageContainer}`}>
-          <Reveal>
+          <Reveal className={styles.entry}>
             <p className={styles.sectionEyebrow}>ПІДБІР МАТЕРІАЛІВ</p>
           </Reveal>
 
           <div className={styles.introGrid}>
-            <Reveal>
+            <Reveal className={styles.entry}>
               <h2 className={styles.sectionTitle}>
-                Спочатку інтер’єр.
-                <br />
-                <span>Потім конкретний матеріал.</span>
+                З чого почати <br />
+                <span>вибір.</span>
               </h2>
             </Reveal>
 
-            <Reveal delay={70}>
+            <Reveal className={styles.entry} delay={70}>
               <div className={styles.introText}>
                 <p>
-                  Один і той самий фасад може виглядати зовсім по-різному
-                  залежно від освітлення, сусідніх поверхонь і пропорцій меблів.
+                  Згадайте, як ви користуєтеся меблями. Де готуєте щодня, що
+                  тримаєте біля мийки, які шухляди відкриваєте найчастіше?
                 </p>
 
                 <p>
-                  Тому матеріали розглядаємо не окремо, а як частину всього
-                  проєкту.
+                  Так визначимо, де потрібна стійка до вологи поверхня, де
+                  важливе навантаження на механізми, а де можна обрати простіше
+                  рішення.
                 </p>
               </div>
             </Reveal>
@@ -266,22 +337,21 @@ export default function MaterialsPage() {
       <section className={styles.materials}>
         <div className={`container ${styles.pageContainer}`}>
           <div className={styles.materialsHeader}>
-            <Reveal>
+            <Reveal className={styles.entry}>
               <div>
                 <p className={styles.sectionEyebrow}>01—04 / MATERIALS</p>
 
                 <h2 className={styles.sectionTitle}>
-                  Чотири
-                  <br />
-                  <span>основні шари.</span>
+                  З чого зроблені <br />
+                  <span>меблі.</span>
                 </h2>
               </div>
             </Reveal>
 
-            <Reveal delay={70}>
+            <Reveal className={styles.entry} delay={70}>
               <p className={styles.materialsLead}>
-                Зовнішній вигляд і функціональність меблів формуються не одним
-                рішенням, а поєднанням кількох рівнів.
+                Дві кухні можуть виглядати однаково й мати різну ціну. Щоб
+                порівняти кошториси, перевірте ці чотири складові.
               </p>
             </Reveal>
           </div>
@@ -291,7 +361,7 @@ export default function MaterialsPage() {
               <Reveal
                 key={item.number}
                 delay={index * 45}
-                className={`${styles.materialReveal} ${
+                className={`${styles.entry} ${styles.materialReveal} ${
                   styles[item.className]
                 }`}
               >
@@ -302,7 +372,7 @@ export default function MaterialsPage() {
                       alt={item.alt}
                       fill
                       className={styles.materialPhoto}
-                      sizes="(max-width: 650px) 100vw, (max-width: 1050px) 50vw, (max-width: 1328px) 55vw, 700px"
+                      sizes="(max-width: 760px) 100vw, (max-width: 1328px) 58vw, 750px"
                     />
 
                     <div className={styles.materialOverlay} />
@@ -317,7 +387,10 @@ export default function MaterialsPage() {
 
                     <p>{item.description}</p>
 
-                    <span>{item.meta}</span>
+                    <div className={styles.cost}>
+                      <strong>Що впливає на ціну</strong>
+                      <p>{item.cost}</p>
+                    </div>
                   </div>
                 </article>
               </Reveal>
@@ -327,43 +400,81 @@ export default function MaterialsPage() {
       </section>
 
       {/* SELECTION */}
+      <section className={styles.guide}>
+        <div className={styles.pageContainer}>
+          <Reveal className={styles.entry}>
+            <p className={styles.sectionEyebrow}>Плити й покриття</p>
+            <h2 className={styles.sectionTitle}>
+              Які матеріали <span>використовуємо.</span>
+            </h2>
+          </Reveal>
+          {finishes.map(([name, info, price]) => (
+            <Reveal key={name} className={styles.entry}>
+              <article>
+                <h3>{name}</h3>
+                <p>{info}</p>
+                <p>
+                  <strong>Від чого залежить ціна</strong>
+                  {price}
+                </p>
+              </article>
+            </Reveal>
+          ))}
+        </div>
+      </section>
       <section className={styles.selection}>
         <div className={`container ${styles.pageContainer}`}>
           <div className={styles.selectionHeader}>
-            <Reveal>
+            <Reveal className={styles.entry}>
               <div>
-                <p className={styles.darkEyebrow}>ЯК ОБИРАЄМО</p>
+                <p className={styles.darkEyebrow}>БЮДЖЕТ ПРОЄКТУ</p>
 
                 <h2 className={styles.darkTitle}>
-                  Не за зразком
-                  <br />
-                  <span>у вакуумі.</span>
+                  Де можна <br />
+                  <span>заощадити.</span>
                 </h2>
               </div>
             </Reveal>
 
-            <Reveal delay={70}>
+            <Reveal className={styles.entry} delay={70}>
               <p className={styles.selectionLead}>
-                Матеріал оцінюємо у контексті конкретного приміщення, задачі та
-                загального бюджету проєкту.
+                Почніть із того, чим користуватиметеся щодня. Потім порівняйте,
+                скільки коштуватимуть додаткові механізми та оздоблення.
               </p>
             </Reveal>
           </div>
 
           <div className={styles.selectionList}>
             {selectionItems.map((item, index) => (
-              <Reveal key={item.number} delay={index * 45}>
-                <article className={styles.selectionItem}>
-                  <span className={styles.selectionNumber}>{item.number}</span>
+              <Reveal
+                className={styles.entry}
+                key={item.number}
+                delay={index * 45}
+              >
+                <details>
+                  <summary className={styles.selectionItem}>
+                    <span className={styles.selectionNumber}>
+                      {item.number}
+                    </span>
 
-                  <h3>{item.title}</h3>
+                    <strong>{item.title}</strong>
 
-                  <p>{item.description}</p>
+                    <span className={styles.advice}>{item.description}</span>
 
-                  <span className={styles.selectionMark} aria-hidden="true">
-                    +
-                  </span>
-                </article>
+                    <span className={styles.selectionMark} aria-hidden="true">
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 16 16"
+                        stroke="currentColor"
+                      >
+                        <path d="M1 8H15" />
+                        <path d="M8 1V15" />
+                      </svg>
+                    </span>
+                  </summary>
+                  <p className={styles.tip}>{item.tip}</p>
+                </details>
               </Reveal>
             ))}
           </div>
@@ -374,7 +485,7 @@ export default function MaterialsPage() {
       <section className={styles.brands}>
         <div className={`container ${styles.pageContainer}`}>
           <div className={styles.brandsHeader}>
-            <Reveal>
+            <Reveal className={styles.entry}>
               <div>
                 <p className={styles.sectionEyebrow}>ФУРНІТУРА</p>
 
@@ -386,17 +497,12 @@ export default function MaterialsPage() {
               </div>
             </Reveal>
 
-            <Reveal delay={70}>
+            <Reveal className={styles.entry} delay={70}>
               <div className={styles.brandsIntro}>
                 <p>
-                  Для різних проєктів використовуємо фурнітуру різного класу —
-                  відповідно до конструкції, функціональності та бюджету.
-                </p>
-
-                <p>
-                  Серед рішень, які використовуємо у роботі, є продукція
-                  відомих виробників меблевої фурнітури та функціональних
-                  систем.
+                  У межах одного бренду є різні серії. Для порівняння двох
+                  комплектів запитайте, як далеко висувається шухляда, яку вагу
+                  витримують напрямні та чи є плавне закривання.
                 </p>
               </div>
             </Reveal>
@@ -404,7 +510,11 @@ export default function MaterialsPage() {
 
           <div className={styles.brandGrid}>
             {hardwareBrands.map((brand, index) => (
-              <Reveal key={brand.name} delay={index * 45}>
+              <Reveal
+                className={styles.entry}
+                key={brand.name}
+                delay={index * 45}
+              >
                 <article
                   className={`${styles.brandItem} ${
                     brand.featured ? styles.brandFeatured : ""
@@ -423,7 +533,7 @@ export default function MaterialsPage() {
             ))}
           </div>
 
-          <Reveal>
+          <Reveal className={styles.entry}>
             <div className={styles.brandsFooter}>
               <span>HARDWARE / FUNCTION / DETAIL</span>
 
@@ -441,27 +551,27 @@ export default function MaterialsPage() {
       <section className={styles.combinations}>
         <div className={`container ${styles.pageContainer}`}>
           <div className={styles.combinationsGrid}>
-            <Reveal>
+            <Reveal className={styles.entry}>
               <div className={styles.combinationsHeading}>
                 <p className={styles.sectionEyebrow}>КОЛІР + ФАКТУРА</p>
 
                 <h2 className={styles.sectionTitle}>
-                  Важливо
-                  <br />
-                  <span>не що окремо,</span>
-                  <br />
-                  а що разом.
+                  Як поєднати <br />
+                  <span>відтінки й фактури.</span>
                 </h2>
               </div>
             </Reveal>
 
             <div className={styles.combinationsList}>
               {combinationItems.map((item, index) => (
-                <Reveal key={item.number} delay={index * 45}>
+                <Reveal
+                  className={styles.entry}
+                  key={item.number}
+                  delay={index * 45}
+                >
                   <article className={styles.combinationItem}>
                     <div className={styles.combinationTop}>
                       <span>{item.number}</span>
-                      <span className={styles.combinationLine} />
                     </div>
 
                     <h3>{item.title}</h3>
@@ -475,60 +585,54 @@ export default function MaterialsPage() {
         </div>
       </section>
 
-      {/* STATEMENT */}
-      <section className={styles.statement}>
-        <div className={`container ${styles.pageContainer}`}>
-          <Reveal>
-            <p className={styles.statementMeta}>4HOME / MATERIALS / KYIV</p>
-          </Reveal>
-
-          <Reveal delay={70}>
-            <p className={styles.statementText}>
-              Хороший матеріал
-              <br />
-              не привертає увагу
-              <br />
-              <span>окремо від меблів.</span>
-              <br />
-              Він працює разом із ними.
-            </p>
-          </Reveal>
-        </div>
-      </section>
+      <nav className={styles.related} aria-label="Меблі та етапи замовлення">
+        <Reveal className={styles.entry}>
+          <p className={styles.sectionEyebrow}>Меблі на замовлення</p>
+          <div>
+            {[
+              ["/kitchens", "Кухні"],
+              ["/wardrobes", "Шафи"],
+              ["/furniture", "Інші меблі"],
+              ["/process", "Процес"],
+            ].map(([path, label]) => (
+              <Link key={path} href={path}>
+                {label}
+                <Arrow />
+              </Link>
+            ))}
+          </div>
+        </Reveal>
+      </nav>
 
       {/* CTA */}
       <section className={styles.cta}>
         <div className={`container ${styles.pageContainer}`}>
-          <Reveal>
+          <Reveal className={styles.entry}>
             <p className={styles.darkEyebrow}>ПІДБЕРЕМО ПІД ПРОЄКТ</p>
           </Reveal>
 
           <div className={styles.ctaGrid}>
-            <Reveal>
+            <Reveal className={styles.entry}>
               <h2 className={styles.ctaTitle}>
-                Є інтер’єр
-                <br />
-                або просто
-                <br />
-                <span>ідея?</span>
+                Підберемо <br />
+                <span>матеріали разом.</span>
               </h2>
             </Reveal>
 
-            <Reveal delay={70}>
+            <Reveal className={styles.entry} delay={70}>
               <div className={styles.ctaContent}>
                 <p>
-                  Надішліть фото приміщення або приклад меблів, які подобаються.
-                  Під час обговорення визначимо напрямок за матеріалами,
-                  кольорами, фурнітурою та конструкцією.
+                  Надішліть приблизні розміри й фото кімнати або посилання на
+                  роботу з портфоліо. Розкажіть, що для вас найважливіше.
+                  Запропонуємо варіанти під ваш бюджет.
                 </p>
 
                 <div className={styles.ctaActions}>
-                  <Link
-                    href="/contacts#lead-form"
-                    className={styles.ctaButton}
-                  >
+                  <Link href="/contacts#lead-form" className={styles.ctaButton}>
                     <span>Обговорити проєкт</span>
-                    <span aria-hidden="true">→</span>
+                    <span aria-hidden="true">
+                      <Arrow />
+                    </span>
                   </Link>
                   <PhonePair
                     primary={CONTACTS.primaryPhone}
