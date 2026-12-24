@@ -56,10 +56,13 @@ export type LeadSourceContext = {
   projectTitle: string;
   projectCategory: string;
   projectPath: string;
+  coverImage?: string;
 };
 
 type LeadFormProps = {
   sourceContext?: LeadSourceContext | null;
+  sourcePath?: string;
+  defaultFurniture?: string;
   headingLevel?: "h1" | "h2";
 };
 
@@ -267,14 +270,32 @@ function getSubmitError({
 }
 
 export function LeadForm({
-  sourceContext = null,
+  sourceContext: initialProject = null,
+  sourcePath = "/contacts",
+  defaultFurniture = "Поки не визначився",
   headingLevel = "h2",
 }: LeadFormProps) {
   const Heading = headingLevel;
+  const [sourceContext, setContext] = useState(initialProject);
+  const projectNote = sourceContext
+    ? `Референс із портфоліо: «${sourceContext.projectTitle}» (${sourceContext.projectPath})`
+    : "";
+  const reference = sourceContext
+    ? projectNote.length <=
+      MAX_COMMENT_LENGTH - ATTRIBUTED_COMMENT_MAX_LENGTH - 2
+      ? projectNote
+      : `Проєкт: ${sourceContext.projectPath}`
+    : sourcePath !== "/contacts" && !initialProject
+      ? `Сторінка звернення: ${sourcePath}`
+      : "";
+  const initialValues = () => ({
+    ...createInitialFormState(sourceContext),
+    furnitureType: sourceContext
+      ? getFurnitureTypeForSource(sourceContext)
+      : defaultFurniture,
+  });
 
-  const [form, setForm] = useState<FormState>(() =>
-    createInitialFormState(sourceContext),
-  );
+  const [form, setForm] = useState<FormState>(initialValues);
 
   const [files, setFiles] = useState<FilePreview[]>([]);
 
@@ -476,7 +497,10 @@ export function LeadForm({
 
   const checkingRef = useRef(false);
   const [checking, setChecking] = useState(false);
-  const [viewer, setViewer] = useState<FilePreview | null>(null);
+  const [coverFailed, setCoverFailed] = useState(false);
+  const [viewer, setViewer] = useState<{ url: string; alt: string } | null>(
+    null,
+  );
   const dialog = useRef<HTMLDialogElement>(null);
   const handleFiles = async (event: ChangeEvent<HTMLInputElement>) => {
     const selectedFiles = Array.from(event.target.files ?? []);
@@ -563,7 +587,7 @@ export function LeadForm({
     });
 
     setFiles([]);
-    setForm(createInitialFormState(sourceContext));
+    setForm(initialValues());
     setPhoneError("");
     setFileError("");
     setSubmitError(null);
@@ -643,9 +667,7 @@ export function LeadForm({
       formData.append("dimensions", form.dimensions.trim());
 
       const userComment = form.comment.trim();
-      const portfolioReference = sourceContext
-        ? `Референс із портфоліо: «${sourceContext.projectTitle}» (${sourceContext.projectPath})`
-        : "";
+      const portfolioReference = reference;
       const submittedComment = portfolioReference
         ? [userComment, portfolioReference].filter(Boolean).join("\n\n")
         : userComment;
@@ -661,6 +683,10 @@ export function LeadForm({
         formData.append("sourcePath", sourceContext.projectPath);
       } else {
         formData.append("leadSource", "contacts");
+        formData.append(
+          "sourcePath",
+          initialProject ? "/contacts" : sourcePath,
+        );
       }
 
       formData.append("website", form.website);
@@ -901,19 +927,71 @@ export function LeadForm({
                 <legend>Заявка на розрахунок</legend>
                 {sourceContext && (
                   <div className={styles.sourceContext}>
+                    {sourceContext.coverImage && !coverFailed && (
+                      <button
+                        type="button"
+                        className={styles.cover}
+                        aria-label={`Збільшити обкладинку проєкту «${sourceContext.projectTitle}»`}
+                        aria-haspopup="dialog"
+                        onClick={() => {
+                          if (!sourceContext.coverImage) return;
+                          setViewer({
+                            url: sourceContext.coverImage,
+                            alt: sourceContext.projectTitle,
+                          });
+                          dialog.current?.showModal();
+                        }}
+                      >
+                        <Image
+                          src={sourceContext.coverImage}
+                          alt=""
+                          fill
+                          sizes="128px"
+                          onError={() => setCoverFailed(true)}
+                        />
+                        <span aria-hidden="true">
+                          <FormIcon kind="plus" />
+                        </span>
+                      </button>
+                    )}
+
                     <div>
                       <span className={styles.sourceContextLabel}>
-                        Референс із портфоліо
+                        Вибраний проєкт
                       </span>
                       <strong>{sourceContext.projectTitle}</strong>
                     </div>
 
-                    <Link
-                      href={sourceContext.projectPath}
-                      className={styles.sourceContextLink}
-                    >
-                      Переглянути роботу <span aria-hidden="true">↗</span>
-                    </Link>
+                    <div className={styles.projectActions}>
+                      <Link
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        href={sourceContext.projectPath}
+                        className={styles.sourceContextLink}
+                      >
+                        Переглянути проєкт{" "}
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.7"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M5 19 19 5M5 5h14v14" />
+                        </svg>
+                      </Link>
+                      <button
+                        type="button"
+                        className={styles.retry}
+                        onClick={() => setContext(null)}
+                      >
+                        Прибрати проєкт
+                      </button>
+                    </div>
                   </div>
                 )}
 
@@ -1024,7 +1102,8 @@ export function LeadForm({
                     maxLength={
                       sourceContext
                         ? ATTRIBUTED_COMMENT_MAX_LENGTH
-                        : MAX_COMMENT_LENGTH
+                        : MAX_COMMENT_LENGTH -
+                          (reference ? reference.length + 2 : 0)
                     }
                     placeholder="Що плануєте зберігати? Які кольори й матеріали подобаються?"
                     value={form.comment}
@@ -1088,7 +1167,7 @@ export function LeadForm({
                             className={styles.enlarge}
                             aria-label={`Переглянути фото ${index + 1}`}
                             onClick={() => {
-                              setViewer(item);
+                              setViewer({ url: item.url, alt: item.file.name });
                               dialog.current?.showModal();
                             }}
                           >
@@ -1166,7 +1245,7 @@ export function LeadForm({
                           fill
                           unoptimized
                           src={viewer.url}
-                          alt={viewer.file.name}
+                          alt={viewer.alt}
                         />
                       </div>
                     )}

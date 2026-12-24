@@ -242,7 +242,7 @@ export default async function KitchensPage() {
 
                   <div className={styles.heroActions}>
                     <Link
-                      href="/contacts#lead-form"
+                      href="/contacts?from=kitchens#lead-form"
                       className={styles.primaryButton}
                     >
                       <span>Розрахувати вартість</span>
@@ -644,7 +644,7 @@ export default async function KitchensPage() {
               <h2 className={styles.sectionTitle}>
                 Вартість кухні <span>та замір</span>
               </h2>
-              <Link className={styles.textLink} href="/contacts#lead-form">
+              <Link className={styles.textLink} href="/contacts?from=kitchens#lead-form">
                 Надіслати розміри <span aria-hidden="true">→</span>
               </Link>
             </div>
@@ -687,7 +687,7 @@ export default async function KitchensPage() {
 
                   <div className={styles.ctaActions}>
                     <Link
-                      href="/contacts#lead-form"
+                      href="/contacts?from=kitchens#lead-form"
                       className={styles.ctaButton}
                     >
                       <span>Розрахувати вартість</span>

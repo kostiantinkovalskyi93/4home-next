@@ -165,7 +165,7 @@ export default async function AboutPage() {
 
               <div className={`${styles.heroReveal} ${styles.heroRevealFive}`}>
                 <Link
-                  href="/contacts#lead-form"
+                  href="/contacts?from=about#lead-form"
                   className={styles.primaryButton}
                 >
                   Обговорити проєкт
@@ -398,7 +398,7 @@ export default async function AboutPage() {
                 розмірів і короткого опису того, що ви плануєте.
               </p>
 
-              <Link href="/contacts#lead-form" className={styles.textLink}>
+              <Link href="/contacts?from=about#lead-form" className={styles.textLink}>
                 Надіслати запит
                 <span aria-hidden="true">→</span>
               </Link>
@@ -427,7 +427,7 @@ export default async function AboutPage() {
             <Reveal delay={160}>
               <div className={styles.finalCtaActions}>
                 <Link
-                  href="/contacts#lead-form"
+                  href="/contacts?from=about#lead-form"
                   className={styles.finalButton}
                 >
                   <span>Обговорити проєкт</span>

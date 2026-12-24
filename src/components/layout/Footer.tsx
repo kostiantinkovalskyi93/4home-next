@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { ContextLink } from "@/components/common/ContextLink";
 
 import {
   InstagramIcon,
@@ -65,13 +65,13 @@ export function Footer() {
               aria-label="Навігація у футері"
             >
               {footerNavigation.map((item) => (
-                <Link
+                <ContextLink
                   key={item.href}
                   href={item.href}
                   className={styles.navigationLink}
                 >
                   {item.label}
-                </Link>
+                </ContextLink>
               ))}
             </nav>
           </div>

@@ -375,7 +375,7 @@ export default async function Home() {
               </p>
 
               <div className={styles.actions}>
-                <Link href="/contacts#lead-form" className={styles.primaryButton}>
+                <Link href="/contacts?from=home#lead-form" className={styles.primaryButton}>
                   Розрахувати вартість
                 </Link>
 
@@ -663,7 +663,7 @@ export default async function Home() {
             </ol>
 
             <div className={styles.processAction}>
-              <Link href="/contacts#lead-form" className={styles.processButton}>
+              <Link href="/contacts?from=home#lead-form" className={styles.processButton}>
                 Обговорити проєкт
                 <span aria-hidden="true">→</span>
               </Link>
@@ -759,7 +759,7 @@ export default async function Home() {
                     <span aria-hidden="true">→</span>
                   </Link>
 
-                  <Link href="/contacts#lead-form" className={styles.aboutButton}>
+                  <Link href="/contacts?from=home#lead-form" className={styles.aboutButton}>
                     Обговорити проєкт
                   </Link>
                 </div>
@@ -822,7 +822,7 @@ export default async function Home() {
                 </p>
 
                 <div className={styles.finalCtaActions}>
-                  <Link href="/contacts#lead-form" className={styles.finalCtaPrimary}>
+                  <Link href="/contacts?from=home#lead-form" className={styles.finalCtaPrimary}>
                     Розрахувати вартість
                     <span aria-hidden="true">→</span>
                   </Link>

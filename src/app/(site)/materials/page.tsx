@@ -268,7 +268,7 @@ export default function MaterialsPage() {
 
                 <div className={styles.heroActions}>
                   <Link
-                    href="/contacts#lead-form"
+                    href="/contacts?from=materials#lead-form"
                     className={styles.primaryButton}
                   >
                     <span>Розрахувати вартість</span>
@@ -628,7 +628,7 @@ export default function MaterialsPage() {
                 </p>
 
                 <div className={styles.ctaActions}>
-                  <Link href="/contacts#lead-form" className={styles.ctaButton}>
+                  <Link href="/contacts?from=materials#lead-form" className={styles.ctaButton}>
                     <span>Обговорити проєкт</span>
                     <span aria-hidden="true">
                       <Arrow />

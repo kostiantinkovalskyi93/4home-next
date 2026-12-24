@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { ContextLink } from "@/components/common/ContextLink";
 import { usePathname } from "next/navigation";
 import {
   useCallback,
@@ -191,7 +192,7 @@ export function Header() {
             aria-label="Основна навігація"
           >
             {navigation.map((item) => (
-              <Link
+              <ContextLink
                 key={item.href}
                 href={item.href}
                 className={`${styles.navLink} ${
@@ -206,17 +207,17 @@ export function Header() {
                 }
               >
                 {item.label}
-              </Link>
+              </ContextLink>
             ))}
           </nav>
 
           <div className={styles.actions}>
-            <Link
+            <ContextLink
               href="/contacts#lead-form"
               className={styles.cta}
             >
               Розрахувати вартість
-            </Link>
+            </ContextLink>
 
             <PhonePair
               primary={CONTACTS.primaryPhone}
@@ -276,7 +277,7 @@ export function Header() {
             aria-label="Мобільна навігація"
           >
             {navigation.map((item) => (
-              <Link
+              <ContextLink
                 key={item.href}
                 href={item.href}
                 className={`${styles.mobileNavLink} ${
@@ -293,19 +294,19 @@ export function Header() {
                 onClick={closeMenu}
               >
                 {item.label}
-              </Link>
+              </ContextLink>
             ))}
           </nav>
 
           <div className={styles.mobileMenuBottom}>
-            <Link
+            <ContextLink
               href="/contacts#lead-form"
               className={styles.mobileCta}
               tabIndex={isMenuOpen ? 0 : -1}
               onClick={closeMenu}
             >
               Розрахувати вартість
-            </Link>
+            </ContextLink>
 
             <div className={styles.mobileContacts}>
               <a

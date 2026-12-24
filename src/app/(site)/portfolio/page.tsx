@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ContextLink } from "@/components/common/ContextLink";
 
 import { Reveal } from "@/components/ui/Reveal";
 import { PhonePair } from "@/components/common/PhonePair";
@@ -142,13 +143,13 @@ export default async function PortfolioPage() {
                 </p>
 
                 <div className={styles.finalActions}>
-                  <Link
+                  <ContextLink
                     href="/contacts#lead-form"
                     className={styles.primaryButton}
                   >
                     <span>Розрахувати вартість</span>
                     <span aria-hidden="true">→</span>
-                  </Link>
+                  </ContextLink>
                   <PhonePair
                     primary={CONTACTS.primaryPhone}
                     secondary={CONTACTS.secondaryPhone}

@@ -78,7 +78,7 @@ function Arrow() {
 function Contact({ label }: { label: string }) {
   return (
     <div className={s.actions}>
-      <Link className={s.button} href="/contacts#lead-form">
+      <Link className={s.button} href="/contacts?from=process#lead-form">
         {label}
         <Arrow />
       </Link>

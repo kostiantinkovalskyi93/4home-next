@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ContextLink } from "@/components/common/ContextLink";
 
 import { ProjectDetailGallery } from "./ProjectDetailGallery";
 import styles from "./ProjectDetail.module.css";
@@ -120,9 +121,9 @@ export function ProjectDetail({ project, preview = false, editHref }: Props) {
               description={project.shortDescription}
             />
             <div className={styles.summary}>
-              <Link className={styles.primary} href="/contacts#lead-form">
+              <ContextLink className={styles.primary} href="/contacts#lead-form">
                 Розрахувати вартість <span aria-hidden="true">→</span>
-              </Link>
+              </ContextLink>
               {specs.length > 0 && (
                 <dl className={styles.specs}>
                   {specs.map(([label, value]) => (
@@ -233,9 +234,9 @@ export function ProjectDetail({ project, preview = false, editHref }: Props) {
               Надішліть посилання на цей проєкт і приблизні розміри. Підкажемо,
               як адаптувати конструкцію до вашого приміщення.
             </p>
-            <Link className={styles.primary} href="/contacts#lead-form">
+            <ContextLink className={styles.primary} href="/contacts#lead-form">
               Розрахувати вартість <span aria-hidden="true">→</span>
-            </Link>
+            </ContextLink>
             <Link className={styles.back} href={categoryHref}>
               Інші роботи в категорії →
             </Link>

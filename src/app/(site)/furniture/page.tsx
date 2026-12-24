@@ -338,7 +338,7 @@ export default async function FurniturePage() {
 
                   <div className={styles.heroActions}>
                     <Link
-                      href="/contacts#lead-form"
+                      href="/contacts?from=furniture#lead-form"
                       className={styles.primaryButton}
                     >
                       <span>Розрахувати вартість</span>
@@ -770,7 +770,7 @@ export default async function FurniturePage() {
               <h2 className={styles.sectionTitle}>
                 Вартість меблів <span>та виготовлення</span>
               </h2>
-              <Link className={styles.textLink} href="/contacts#lead-form">
+              <Link className={styles.textLink} href="/contacts?from=furniture#lead-form">
                 Надіслати розміри <span aria-hidden="true">→</span>
               </Link>
             </div>
@@ -807,7 +807,7 @@ export default async function FurniturePage() {
 
                   <div className={styles.ctaActions}>
                     <Link
-                      href="/contacts#lead-form"
+                      href="/contacts?from=furniture#lead-form"
                       className={styles.ctaButton}
                     >
                       <span>Розрахувати вартість</span>
