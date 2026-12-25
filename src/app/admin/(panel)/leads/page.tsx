@@ -1,3 +1,4 @@
+import { LeadTag, numberLabel } from "./LeadTag";
 import Link from "next/link";
 
 import { SearchIcon } from "@/app/admin/components/AdminIcons";
@@ -13,6 +14,10 @@ type LeadStatus = "new" | "in_progress" | "done";
 type LeadSource = "contacts" | "portfolio_project";
 
 type LeadRow = {
+  lead_number: number;
+  is_test: boolean;
+  traffic_source: string | null;
+  utm_campaign: string | null;
   id: string;
   name: string;
   phone: string;
@@ -32,6 +37,7 @@ type LeadRow = {
 
 type AdminLeadsPageProps = {
   searchParams: Promise<{
+    kind?: string;
     status?: string;
     q?: string;
   }>;
@@ -82,6 +88,7 @@ function matchesSearch(lead: LeadRow, query: string) {
   }
 
   const haystack = [
+    numberLabel(lead.lead_number), lead.traffic_source, lead.utm_campaign,
     lead.name,
     lead.phone,
     lead.furniture_type,
@@ -98,14 +105,16 @@ function matchesSearch(lead: LeadRow, query: string) {
 }
 
 function buildFilterHref({
-  status,
+  status, kind,
   query,
 }: {
   status: "all" | LeadStatus;
+  kind: string;
   query: string;
 }) {
   const params = new URLSearchParams();
 
+  if (kind !== "all") params.set("kind", kind);
   if (status !== "all") {
     params.set("status", status);
   }
@@ -123,15 +132,20 @@ export default async function AdminLeadsPage({
   searchParams,
 }: AdminLeadsPageProps) {
   const params = await searchParams;
+  const kind = params.kind === "real" || params.kind === "test" ? params.kind : "all";
   const activeStatus = normalizeStatus(params.status);
   const query = normalizeSearch(params.q);
 
   const supabase = await createClient();
 
-  const { data, error } = await supabase
+  const request = supabase
     .from("leads")
     .select(`
       id,
+      lead_number,
+      is_test,
+      traffic_source,
+      utm_campaign,
       name,
       phone,
       furniture_type,
@@ -149,6 +163,7 @@ export default async function AdminLeadsPage({
     `)
     .order("created_at", { ascending: false })
     .limit(250);
+  const { data, error } = await (kind === "all" ? request : request.eq("is_test", kind === "test"));
 
   if (error) {
     console.error("Failed to load leads:", error);
@@ -175,7 +190,7 @@ export default async function AdminLeadsPage({
         <div>
           <span className={styles.eyebrow}>ЗВОРОТНИЙ ЗВ’ЯЗОК</span>
           <h1>Заявки</h1>
-          <p>Реальні звернення з форм 4HOME та їхній поточний статус.</p>
+          <p>Звернення з форм 4HOME та їхній поточний статус.</p>
         </div>
 
         <div className={styles.headerMeta}>
@@ -199,6 +214,12 @@ export default async function AdminLeadsPage({
         </div>
       ) : (
         <>
+          <nav className={styles.kinds} aria-label="Тип заявки">
+            {([["all","Усі заявки"],["real","Реальні"],["test","Тестові"]] as const).map(([key,label])=>(
+              <Link key={key} href={buildFilterHref({status:activeStatus,query,kind:key})}
+                aria-current={kind===key?"page":undefined}>{label}</Link>
+            ))}
+          </nav>
           <div className={styles.toolbar}>
             <nav className={styles.filters} aria-label="Фільтр заявок за статусом">
               {statusFilters.map((filter) => {
@@ -208,7 +229,7 @@ export default async function AdminLeadsPage({
                 return (
                   <Link
                     key={filter.value}
-                    href={buildFilterHref({
+                    href={buildFilterHref({ kind,
                       status: filter.value,
                       query,
                     })}
@@ -225,6 +246,7 @@ export default async function AdminLeadsPage({
             </nav>
 
             <form className={styles.searchForm} action="/admin/leads" method="get">
+              <input type="hidden" name="kind" value={kind} />
               {activeStatus !== "all" ? (
                 <input type="hidden" name="status" value={activeStatus} />
               ) : null}
@@ -236,7 +258,7 @@ export default async function AdminLeadsPage({
                   type="search"
                   name="q"
                   defaultValue={query}
-                  placeholder="Ім’я, телефон, запит..."
+                  placeholder="Номер, ім’я, телефон, кампанія…"
                   autoComplete="off"
                 />
               </label>
@@ -246,7 +268,7 @@ export default async function AdminLeadsPage({
               {query ? (
                 <Link
                   className={styles.clearSearch}
-                  href={buildFilterHref({
+                  href={buildFilterHref({ kind,
                     status: activeStatus,
                     query: "",
                   })}
@@ -297,7 +319,7 @@ export default async function AdminLeadsPage({
                     {visibleLeads.map((lead) => (
                       <tr key={lead.id}>
                         <td>
-                          <strong className={styles.clientName}>{lead.name}</strong>
+                          <LeadTag lead={lead} /><strong className={styles.clientName}>{lead.name}</strong>
                         </td>
 
                         <td>
@@ -360,7 +382,7 @@ export default async function AdminLeadsPage({
                   <article className={styles.leadCard} key={lead.id}>
                     <div className={styles.leadCardTop}>
                       <div className={styles.leadIdentity}>
-                        <strong className={styles.clientName}>{lead.name}</strong>
+                        <LeadTag lead={lead} /><strong className={styles.clientName}>{lead.name}</strong>
                         <a
                           className={styles.phone}
                           href={`tel:${lead.phone.replace(/\s+/g, "")}`}

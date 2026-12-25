@@ -2,8 +2,7 @@ import { NextResponse } from "next/server";
 
 import { createClient } from "@/lib/supabase/server";
 
-const VERCEL_ANALYTICS_URL =
-  "https://api.vercel.com/v1/query/web-analytics";
+const VERCEL_ANALYTICS_URL = "https://api.vercel.com/v1/query/web-analytics";
 
 const PERIODS = {
   today: 1,
@@ -23,7 +22,7 @@ type AnalyticsDimension =
   | "osName";
 
 function isPeriod(value: string | null): value is Period {
-  return value !== null && value in PERIODS;
+  return value !== null && Object.hasOwn(PERIODS, value);
 }
 
 function getDateRange(period: Period) {
@@ -34,9 +33,7 @@ function getDateRange(period: Period) {
   if (period === "today") {
     since.setUTCHours(0, 0, 0, 0);
   } else {
-    since.setUTCDate(
-      since.getUTCDate() - PERIODS[period],
-    );
+    since.setUTCDate(since.getUTCDate() - PERIODS[period]);
   }
 
   return {
@@ -57,26 +54,43 @@ async function fetchVercelAnalytics(
         Authorization: `Bearer ${token}`,
       },
       cache: "no-store",
+      signal: AbortSignal.timeout(9000),
     },
   );
 
-  const data: unknown = await response
-    .json()
-    .catch(() => null);
+  const data: unknown = await response.json().catch(() => null);
 
   if (!response.ok) {
     console.error(
       "Vercel Web Analytics API request failed:",
       path,
       response.status,
-      data,
     );
 
-    throw new Error(
-      `Vercel Analytics request failed: ${response.status}`,
-    );
+    throw new Error(`Vercel Analytics request failed: ${response.status}`);
   }
 
+  if (!data || typeof data !== "object" || !("data" in data))
+    throw new Error("Invalid analytics response");
+  const metrics = (row: unknown) =>
+    !!row &&
+    typeof row === "object" &&
+    "visitors" in row &&
+    "pageviews" in row &&
+    typeof row.visitors === "number" &&
+    typeof row.pageviews === "number";
+  const by = params.get("by");
+  if (
+    by
+      ? !Array.isArray(data.data) ||
+        !data.data.every(
+          (row) =>
+            metrics(row) &&
+            (by !== "requestPath" || typeof row.requestPath === "string"),
+        )
+      : !metrics(data.data)
+  )
+    throw new Error("Invalid traffic metrics");
   return data;
 }
 
@@ -113,6 +127,7 @@ type LeadStatus = "new" | "in_progress" | "done";
 
 type LeadAnalyticsRow = {
   status: LeadStatus;
+  traffic_source: string | null;
 };
 
 async function fetchLeadAnalytics(
@@ -122,34 +137,32 @@ async function fetchLeadAnalytics(
 ) {
   const { data, error } = await supabase
     .from("leads")
-    .select("status")
+    .select("status, traffic_source")
+    .eq("is_test", false)
     .gte("created_at", since)
     .lte("created_at", until);
 
   if (error) {
-    console.error(
-      "Failed to load lead analytics:",
-      error,
-    );
+    console.error("Failed to load lead analytics:", error);
 
-    throw new Error(
-      "Failed to load lead analytics.",
-    );
+    throw new Error("Failed to load lead analytics.");
   }
 
   const leads = (data ?? []) as LeadAnalyticsRow[];
 
+  const counts = new Map<string, number>();
+  for (const lead of leads) {
+    const source = lead.traffic_source?.trim() || "";
+    counts.set(source, (counts.get(source) ?? 0) + 1);
+  }
   return {
+    sources: Array.from(counts, ([source, count]) => ({ source, count })).sort(
+      (a, b) => b.count - a.count,
+    ),
     total: leads.length,
-    new: leads.filter(
-      (lead) => lead.status === "new",
-    ).length,
-    inProgress: leads.filter(
-      (lead) => lead.status === "in_progress",
-    ).length,
-    done: leads.filter(
-      (lead) => lead.status === "done",
-    ).length,
+    new: leads.filter((lead) => lead.status === "new").length,
+    inProgress: leads.filter((lead) => lead.status === "in_progress").length,
+    done: leads.filter((lead) => lead.status === "done").length,
   };
 }
 
@@ -168,12 +181,11 @@ export async function GET(request: Request) {
     );
   }
 
-  const { data: admin, error: adminError } =
-    await supabase
-      .from("admin_users")
-      .select("user_id")
-      .eq("user_id", user.id)
-      .maybeSingle();
+  const { data: admin, error: adminError } = await supabase
+    .from("admin_users")
+    .select("user_id")
+    .eq("user_id", user.id)
+    .maybeSingle();
 
   if (adminError || !admin) {
     return NextResponse.json(
@@ -182,85 +194,68 @@ export async function GET(request: Request) {
     );
   }
 
-  const token =
-    process.env.VERCEL_ANALYTICS_API_TOKEN;
-  const projectId =
-    process.env.VERCEL_ANALYTICS_PROJECT_ID;
-  const teamId =
-    process.env.VERCEL_ANALYTICS_TEAM_ID;
-
-  if (!token || !projectId || !teamId) {
-    console.error(
-      "Vercel Analytics environment variables are missing.",
-    );
-
-    return NextResponse.json(
-      {
-        error:
-          "Аналітика тимчасово недоступна через конфігурацію сервера.",
-      },
-      { status: 500 },
-    );
-  }
-
   const url = new URL(request.url);
-  const requestedPeriod =
-    url.searchParams.get("period");
+  const requestedPeriod = url.searchParams.get("period");
 
-  const period: Period = isPeriod(requestedPeriod)
-    ? requestedPeriod
-    : "7d";
+  const period: Period = isPeriod(requestedPeriod) ? requestedPeriod : "7d";
 
   const { since, until } = getDateRange(period);
 
-  const baseParams = createBaseParams(
-    teamId,
-    projectId,
-    since,
-    until,
-  );
+  const source = url.searchParams.get("source");
+  if (source === "leads") {
+    try {
+      const leads = await fetchLeadAnalytics(supabase, since, until);
+      return NextResponse.json({ ok: true, period, leads });
+    } catch {
+      return NextResponse.json(
+        { error: "Не вдалося завантажити заявки." },
+        { status: 502 },
+      );
+    }
+  }
+  const token = process.env.VERCEL_ANALYTICS_API_TOKEN;
+  const projectId = process.env.VERCEL_ANALYTICS_PROJECT_ID;
+  const teamId = process.env.VERCEL_ANALYTICS_TEAM_ID;
+
+  if (!token || !projectId || !teamId) {
+    return NextResponse.json(
+      {
+        ok: false,
+        period,
+        available: false,
+        error:
+          "Відвідуваність недоступна. Vercel Analytics не налаштовано для цього середовища.",
+      },
+      { status: source === "traffic" ? 200 : 503 },
+    );
+  }
+  const baseParams = createBaseParams(teamId, projectId, since, until);
 
   try {
-      const [
-        totals,
-        timeline,
-        pages,
-        referrers,
-        countries,
-        devices,
-        browsers,
-        operatingSystems,
-        leads,
-        portfolioProjectsResult,
-      ] = await Promise.all([
+    const [
+      totals,
+      timeline,
+      pages,
+      referrers,
+      countries,
+      devices,
+      browsers,
+      operatingSystems,
+      leads,
+      portfolioProjectsResult,
+    ] = await Promise.all([
+      fetchVercelAnalytics("visits/count", token, baseParams),
+
       fetchVercelAnalytics(
-        "visits/count",
+        "visits/aggregate",
         token,
-        baseParams,
+        createAggregateParams(teamId, projectId, since, until, "day"),
       ),
 
       fetchVercelAnalytics(
         "visits/aggregate",
         token,
-        createAggregateParams(
-          teamId,
-          projectId,
-          since,
-          until,
-          "day",
-        ),
-      ),
-
-      fetchVercelAnalytics(
-        "visits/aggregate",
-        token,
-        createAggregateParams(
-          teamId,
-          projectId,
-          since,
-          until,
-          "requestPath",
-        ),
+        createAggregateParams(teamId, projectId, since, until, "requestPath"),
       ),
 
       fetchVercelAnalytics(
@@ -278,55 +273,27 @@ export async function GET(request: Request) {
       fetchVercelAnalytics(
         "visits/aggregate",
         token,
-        createAggregateParams(
-          teamId,
-          projectId,
-          since,
-          until,
-          "country",
-        ),
+        createAggregateParams(teamId, projectId, since, until, "country"),
       ),
 
       fetchVercelAnalytics(
         "visits/aggregate",
         token,
-        createAggregateParams(
-          teamId,
-          projectId,
-          since,
-          until,
-          "deviceType",
-        ),
+        createAggregateParams(teamId, projectId, since, until, "deviceType"),
       ),
 
       fetchVercelAnalytics(
         "visits/aggregate",
         token,
-        createAggregateParams(
-          teamId,
-          projectId,
-          since,
-          until,
-          "browserName",
-        ),
+        createAggregateParams(teamId, projectId, since, until, "browserName"),
       ),
 
       fetchVercelAnalytics(
         "visits/aggregate",
         token,
-        createAggregateParams(
-          teamId,
-          projectId,
-          since,
-          until,
-          "osName",
-        ),
+        createAggregateParams(teamId, projectId, since, until, "osName"),
       ),
-      fetchLeadAnalytics(
-        supabase,
-        since,
-        until,
-      ),
+      source === "traffic" ? null : fetchLeadAnalytics(supabase, since, until),
       supabase
         .from("portfolio_projects")
         .select("slug, title")
@@ -337,10 +304,6 @@ export async function GET(request: Request) {
       console.error(
         "Failed to load portfolio project titles for analytics:",
         portfolioProjectsResult.error,
-      );
-
-      throw new Error(
-        "Failed to load portfolio project titles for analytics.",
       );
     }
 
@@ -371,13 +334,11 @@ export async function GET(request: Request) {
               }
 
               const pageviews =
-                "pageviews" in row &&
-                typeof row.pageviews === "number"
+                "pageviews" in row && typeof row.pageviews === "number"
                   ? row.pageviews
                   : 0;
               const visitors =
-                "visitors" in row &&
-                typeof row.visitors === "number"
+                "visitors" in row && typeof row.visitors === "number"
                   ? row.visitors
                   : 0;
 
@@ -391,30 +352,23 @@ export async function GET(request: Request) {
         : null;
 
     const normalizedTotals =
-      todayTimelineTotal !== null
-        ? { data: todayTimelineTotal }
-        : totals;
+      todayTimelineTotal !== null ? { data: todayTimelineTotal } : totals;
 
-const totalVisitors =
-  typeof normalizedTotals === "object" &&
-  normalizedTotals !== null &&
-  "data" in normalizedTotals &&
-  typeof normalizedTotals.data === "object" &&
-  normalizedTotals.data !== null &&
-  "visitors" in normalizedTotals.data &&
-  typeof normalizedTotals.data.visitors === "number"
-    ? normalizedTotals.data.visitors
-    : 0;
+    const totalVisitors =
+      typeof normalizedTotals === "object" &&
+      normalizedTotals !== null &&
+      "data" in normalizedTotals &&
+      typeof normalizedTotals.data === "object" &&
+      normalizedTotals.data !== null &&
+      "visitors" in normalizedTotals.data &&
+      typeof normalizedTotals.data.visitors === "number"
+        ? normalizedTotals.data.visitors
+        : 0;
 
-const conversion =
-  totalVisitors > 0
-    ? Number(
-        (
-          (leads.total / totalVisitors) *
-          100
-        ).toFixed(1),
-      )
-    : 0;
+    const conversion =
+      leads && totalVisitors > 0
+        ? Number(((leads.total / totalVisitors) * 100).toFixed(1))
+        : null;
 
     return NextResponse.json({
       ok: true,
@@ -439,15 +393,11 @@ const conversion =
       },
     });
   } catch (error) {
-    console.error(
-      "Failed to load CMS analytics:",
-      error,
-    );
+    console.error("Failed to load CMS analytics:", error);
 
     return NextResponse.json(
       {
-        error:
-          "Не вдалося отримати дані аналітики.",
+        error: "Відвідуваність тимчасово недоступна.",
       },
       { status: 502 },
     );

@@ -1,5 +1,6 @@
 "use client";
 
+import { appendFirstTouch } from "@/components/analytics/FirstTouchTracker";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -657,6 +658,7 @@ export function LeadForm({
 
       submissionIdRef.current = submissionId;
       formData.append("submissionId", submissionId);
+      appendFirstTouch(formData);
 
       formData.append("name", form.name.trim());
 

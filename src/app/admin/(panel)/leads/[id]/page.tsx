@@ -1,3 +1,5 @@
+import { LeadTag, sourceLabel } from "../LeadTag";
+import { TestControl } from "../TestControl";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -12,6 +14,16 @@ type LeadStatus = "new" | "in_progress" | "done";
 type LeadSource = "contacts" | "portfolio_project";
 
 type LeadRow = {
+  lead_number: number;
+  is_test: boolean;
+  traffic_source: string | null;
+  utm_campaign: string | null;
+  landing_path: string | null;
+  referrer_domain: string | null;
+  utm_source: string | null;
+  utm_medium: string | null;
+  utm_content: string | null;
+  utm_term: string | null;
   id: string;
   submission_id: string;
   name: string;
@@ -74,6 +86,16 @@ export default async function LeadDetailPage({
     .from("leads")
     .select(`
       id,
+      lead_number,
+      is_test,
+      traffic_source,
+      utm_campaign,
+      landing_path,
+      referrer_domain,
+      utm_source,
+      utm_medium,
+      utm_content,
+      utm_term,
       submission_id,
       name,
       phone,
@@ -126,7 +148,7 @@ export default async function LeadDetailPage({
       <header className={styles.header}>
         <div>
           <span className={styles.eyebrow}>ЗАЯВКА</span>
-          <h1>{lead.name}</h1>
+          <LeadTag lead={lead} /><h1>{lead.name}</h1>
           <p>Отримано {formatDateTime(lead.created_at)}</p>
         </div>
 
@@ -188,7 +210,7 @@ export default async function LeadDetailPage({
           <section className={styles.card}>
             <div className={styles.cardHeader}>
               <span>03</span>
-              <h2>Джерело</h2>
+              <h2>Контекст заявки</h2>
             </div>
 
             <dl className={styles.detailsGrid}>
@@ -229,9 +251,30 @@ export default async function LeadDetailPage({
               ) : null}
             </dl>
           </section>
+          <section className={styles.card}>
+            <div className={styles.cardHeader}><span>04</span><h2>Джерело залучення</h2></div>
+            <dl className={styles.detailsGrid}>
+              {[
+                ["Джерело",sourceLabel(lead.traffic_source)],
+                ["Перша сторінка",lead.landing_path],
+                ["Домен переходу",lead.referrer_domain],
+                ["UTM Source",lead.utm_source],
+                ["Канал · UTM Medium",lead.utm_medium],
+                ["Кампанія",lead.utm_campaign],
+                ["Публікація",lead.utm_content],
+                ["Ключове слово",lead.utm_term]
+              ].map(([label,value])=><div key={label} style={{minWidth:0}}>
+                <dt>{label}</dt><dd style={{overflowWrap:"anywhere"}}>{value || "—"}</dd>
+              </div>)}
+            </dl>
+          </section>
         </div>
 
         <aside className={styles.sidebar}>
+          <section className={styles.sideCard}>
+            <span className={styles.sideLabel}>ТИП ЗАЯВКИ</span>
+            <TestControl id={lead.id} test={lead.is_test} />
+          </section>
           <section className={styles.sideCard}>
             <span className={styles.sideLabel}>СТАТУС</span>
 

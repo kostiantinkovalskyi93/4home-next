@@ -1026,3 +1026,7 @@
     transition: none;
   }
 }
+
+.kinds { display:flex; flex-wrap:wrap; gap:4px 20px; margin:0 0 16px; }
+.kinds a { padding:10px 0; color:#69625d; border-bottom:2px solid transparent; font-size:14px; text-decoration:none; }
+.kinds a[aria-current], .kinds a:hover { color:#804b28; border-color:currentColor; }

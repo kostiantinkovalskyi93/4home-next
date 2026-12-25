@@ -85,3 +85,15 @@ export async function deleteLead(leadId: string) {
 
   revalidatePath("/admin/leads");
 }
+
+export async function setLeadTest(id:string, test:boolean) {
+  if (!isUuid(id) || typeof test !== "boolean") throw new Error("Некоректні дані");
+  const db = await createClient();
+  const { data } = await db.auth.getClaims();
+  if (!data?.claims?.sub) throw new Error("Потрібна авторизація");
+  const result = await db.from("leads").update({is_test:test}).eq("id",id).select("id").single();
+  if (result.error || !result.data) throw new Error("Зміну не збережено");
+  revalidatePath("/admin/leads");
+  revalidatePath("/admin/leads/"+id);
+  revalidatePath("/admin/analytics");
+}
