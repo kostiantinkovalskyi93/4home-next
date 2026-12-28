@@ -335,7 +335,7 @@ export default async function WardrobesPage() {
 
                   <div className={styles.heroActions}>
                     <Link
-                      href="/contacts?from=wardrobes#lead-form"
+                      data-estimate="page" href="/contacts?from=wardrobes#lead-form"
                       className={styles.primaryButton}
                     >
                       <span>Розрахувати вартість</span>
@@ -796,7 +796,7 @@ export default async function WardrobesPage() {
 
                   <div className={styles.ctaActions}>
                     <Link
-                      href="/contacts?from=wardrobes#lead-form"
+                      data-estimate="page" href="/contacts?from=wardrobes#lead-form"
                       className={styles.ctaButton}
                     >
                       <span>Розрахувати вартість</span>

@@ -213,7 +213,7 @@ export function Header() {
 
           <div className={styles.actions}>
             <ContextLink
-              href="/contacts#lead-form"
+              data-estimate="header" href="/contacts#lead-form"
               className={styles.cta}
             >
               Розрахувати вартість
@@ -300,7 +300,7 @@ export function Header() {
 
           <div className={styles.mobileMenuBottom}>
             <ContextLink
-              href="/contacts#lead-form"
+              data-estimate="mobile_menu" href="/contacts#lead-form"
               className={styles.mobileCta}
               tabIndex={isMenuOpen ? 0 : -1}
               onClick={closeMenu}

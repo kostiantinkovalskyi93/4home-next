@@ -375,7 +375,7 @@ export default async function Home() {
               </p>
 
               <div className={styles.actions}>
-                <Link href="/contacts?from=home#lead-form" className={styles.primaryButton}>
+                <Link data-estimate="page" href="/contacts?from=home#lead-form" className={styles.primaryButton}>
                   Розрахувати вартість
                 </Link>
 
@@ -822,7 +822,7 @@ export default async function Home() {
                 </p>
 
                 <div className={styles.finalCtaActions}>
-                  <Link href="/contacts?from=home#lead-form" className={styles.finalCtaPrimary}>
+                  <Link data-estimate="page" href="/contacts?from=home#lead-form" className={styles.finalCtaPrimary}>
                     Розрахувати вартість
                     <span aria-hidden="true">→</span>
                   </Link>

@@ -242,7 +242,7 @@ export default async function KitchensPage() {
 
                   <div className={styles.heroActions}>
                     <Link
-                      href="/contacts?from=kitchens#lead-form"
+                      data-estimate="page" href="/contacts?from=kitchens#lead-form"
                       className={styles.primaryButton}
                     >
                       <span>Розрахувати вартість</span>
@@ -687,7 +687,7 @@ export default async function KitchensPage() {
 
                   <div className={styles.ctaActions}>
                     <Link
-                      href="/contacts?from=kitchens#lead-form"
+                      data-estimate="page" href="/contacts?from=kitchens#lead-form"
                       className={styles.ctaButton}
                     >
                       <span>Розрахувати вартість</span>

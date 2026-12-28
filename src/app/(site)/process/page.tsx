@@ -75,10 +75,10 @@ function Arrow() {
   );
 }
 
-function Contact({ label }: { label: string }) {
+function Contact({ label, estimate }: { label: string; estimate?: boolean }) {
   return (
     <div className={s.actions}>
-      <Link className={s.button} href="/contacts?from=process#lead-form">
+      <Link data-estimate={estimate ? "page" : undefined} className={s.button} href="/contacts?from=process#lead-form">
         {label}
         <Arrow />
       </Link>
@@ -111,7 +111,7 @@ export default function ProcessPage() {
               Для першої розмови достатньо приблизних розмірів і кількох слів
               про те, що потрібно розмістити. Точні розміри знімемо на місці.
             </p>
-            <Contact label="Розрахувати вартість" />
+            <Contact label="Розрахувати вартість" estimate />
           </div>
         </div>
         <a className={s.jump} href="#steps">

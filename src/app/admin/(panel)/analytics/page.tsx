@@ -2,6 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 
+import { PortfolioFunnel } from "./PortfolioFunnel";
+import { ProjectPerformance } from "./ProjectPerformance";
+import { MarketingChannels } from "./MarketingChannels";
 import { sourceLabel } from "../leads/LeadTag";
 import styles from "./page.module.css";
 
@@ -752,6 +755,9 @@ function Dashboard({
           <span className={styles.metricHint}>Заявки до відвідувачів</span>
         </article>
       </div>
+      <PortfolioFunnel initialPeriod={period} refresh={refresh} />
+      <ProjectPerformance initialPeriod={period} refresh={refresh} />
+      <MarketingChannels initialPeriod={period} refresh={refresh} />
       <div className={styles.dashboard}>
         {leads && (
           <>

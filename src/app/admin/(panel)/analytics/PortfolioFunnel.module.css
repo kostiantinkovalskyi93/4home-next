@@ -1,0 +1,191 @@
+.frame {
+  margin: 18px 0;
+  padding: 26px;
+  border: 1px solid #e7ddd4;
+  border-radius: 20px;
+  background: #fff;
+  min-width: 0;
+  color: #201e1b;
+  overflow-wrap: anywhere;
+}
+.head,
+.controls,
+.status,
+.steps li > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+}
+.head h2 {
+  font-size: clamp(22px, 2vw, 28px);
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  margin: 6px 0 0;
+}
+.controls {
+  gap: 8px;
+  max-width: 100%;
+}
+.controls select,
+.status button {
+  font: inherit;
+  font-weight: 600;
+  font-size: 14px;
+  border: 1px solid #ded7cf;
+  border-radius: 10px;
+  color: #201e1b;
+  cursor: pointer;
+  background-color: white;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 9px 13px;
+}
+.controls select {
+  appearance: none;
+  padding-right: 42px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23574a41' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: 12px 8px;
+  background-position: right 14px center;
+}
+.status {
+  margin: 16px 0;
+  color: #726559;
+  font-size: 13px;
+}
+.status button {
+  font-size: 13px;
+  min-height: 36px;
+}
+.status button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.frame :focus-visible {
+  outline: 3px solid #af683e;
+  outline-offset: 3px;
+}
+.test {
+  background: #faf2e6;
+  color: #75421d;
+  padding: 12px 14px;
+  border-radius: 10px;
+  margin: 15px 0;
+}
+.tag {
+  color: #95542c;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 800;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.cards > div {
+  border-radius: 14px;
+  background: #f9f6f1;
+  padding: 18px;
+  border-bottom: 3px solid #ddc8b7;
+}
+.cards > div:last-child {
+  border-color: #a75e32;
+}
+.cards strong {
+  display: block;
+  font-size: clamp(24px, 2.7vw, 38px);
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+  margin: 7px 0;
+}
+.frame small,
+.frame details,
+.frame p {
+  color: #726559;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.frame .test {
+  color: #75421d;
+}
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 15px;
+}
+.steps small {
+  display: block;
+  margin-top: 3px;
+}
+.track {
+  background: #f2eee9;
+  border-radius: 4px;
+  overflow: hidden;
+  margin: 6px 0 16px;
+}
+.track i {
+  height: 9px;
+  background: #ac6437;
+  border-radius: 4px;
+}
+.steps li:last-child i {
+  background: #416455;
+}
+.frame summary {
+  color: #8d502c;
+  font-weight: 700;
+  cursor: pointer;
+}
+@media (max-width: 960px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .frame {
+    padding: 14px;
+  }
+  .controls select {
+    padding: 9px 36px 9px 10px;
+    background-position: right 12px center;
+    font-size: 13px;
+  }
+  .controls {
+    justify-content: flex-start;
+  }
+  .cards {
+    gap: 8px;
+  }
+  .cards > div {
+    padding: 11px;
+  }
+  .tag {
+    letter-spacing: 0.05em;
+    font-size: 10px;
+  }
+  .frame small {
+    font-size: 12px;
+  }
+  .steps li > div {
+    gap: 4px;
+  }
+  .steps b {
+    max-width: 80%;
+  }
+}
+@media (forced-colors: active) {
+  .controls select {
+    appearance: auto;
+    background-image: none;
+    padding-right: 10px;
+  }
+  .track i {
+    background: CanvasText;
+  }
+}

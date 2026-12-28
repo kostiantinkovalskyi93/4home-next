@@ -1,6 +1,11 @@
 "use client";
 
 import { appendFirstTouch } from "@/components/analytics/FirstTouchTracker";
+import {
+  classifyResponse,
+  recordForm,
+  type FormErrorKind,
+} from "@/components/analytics/formEvents";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -483,7 +488,15 @@ export function LeadForm({
     }
   };
 
+  const started = useRef(false);
+  const markStarted = () => {
+    if (started.current) return;
+    started.current = true;
+    recordForm({ name: "form_start" }, sourceContext?.projectId);
+  };
+
   const updateField = (field: keyof FormState, value: string) => {
+    if (field !== "website" && value.trim()) markStarted();
     setForm((current) => ({
       ...current,
       [field]: value,
@@ -512,6 +525,7 @@ export function LeadForm({
       return;
     }
 
+    markStarted();
     setFileError("");
     setSubmitError(null);
 
@@ -609,10 +623,24 @@ export function LeadForm({
     event.preventDefault();
     if (checkingRef.current || sending.current || isSuccess) return;
 
+    // Keep the Worker's idempotency key across validation errors and retries.
+    try {
+      submissionIdRef.current ??= crypto.randomUUID();
+    } catch {
+      // The regular submit path handles unavailable UUID generation.
+    }
+    const id = submissionIdRef.current;
+    const projectId = sourceContext?.projectId;
+    if (id) recordForm({ name: "form_submit_attempt", id }, projectId);
+    const recordError = (kind: FormErrorKind) => {
+      if (id) recordForm({ name: "form_submit_error", id, kind }, projectId);
+    };
+
     setPhoneError("");
     setSubmitError(null);
 
     if (!isValidPhone(form.phone)) {
+      recordError("validation");
       setPhoneError("Вкажіть коректний номер телефону.");
 
       focusPhoneError();
@@ -621,6 +649,7 @@ export function LeadForm({
     }
 
     if (!endpoint) {
+      recordError("server");
       setSubmitError({
         title: "Форма тимчасово недоступна",
         message:
@@ -631,6 +660,7 @@ export function LeadForm({
     }
 
     if (!turnstileSiteKey) {
+      recordError("captcha");
       setSubmitError({
         title: "Перевірка безпеки недоступна",
         message:
@@ -641,6 +671,7 @@ export function LeadForm({
     }
 
     if (!turnstileToken) {
+      recordError("captcha");
       setTurnstileError("Дочекайтеся завершення перевірки безпеки.");
 
       return;
@@ -655,7 +686,6 @@ export function LeadForm({
       const formData = new FormData();
 
       const submissionId = submissionIdRef.current ?? crypto.randomUUID();
-
       submissionIdRef.current = submissionId;
       formData.append("submissionId", submissionId);
       appendFirstTouch(formData);
@@ -724,6 +754,11 @@ export function LeadForm({
           responseData?.ok === false ||
           responseData?.error)
       ) {
+        recordError(
+          controller.signal.aborted
+            ? "timeout"
+            : classifyResponse(response.status, responseData?.error),
+        );
         setSubmitError({
           title: "Надсилання не підтверджено",
           message:
@@ -734,7 +769,12 @@ export function LeadForm({
         return;
       }
       if (!response.ok) {
-        if (responseData.error === "Invalid phone") {
+        recordError(
+          controller.signal.aborted
+            ? "timeout"
+            : classifyResponse(response.status, responseData?.error),
+        );
+        if (responseData?.error === "Invalid phone") {
           setPhoneError("Вкажіть коректний номер телефону.");
 
           focusPhoneError();
@@ -743,7 +783,7 @@ export function LeadForm({
         setSubmitError(
           getSubmitError({
             status: response.status,
-            errorCode: responseData.error,
+            errorCode: responseData?.error,
             retryAfter: response.headers.get("Retry-After"),
           }),
         );
@@ -760,10 +800,18 @@ export function LeadForm({
         return;
       }
 
+      started.current = false;
       submissionIdRef.current = null;
       resetForm();
       setStatus("success");
-    } catch {
+    } catch (error) {
+      recordError(
+        controller.signal.aborted
+          ? "timeout"
+          : error instanceof TypeError
+            ? "network"
+            : "unknown",
+      );
       setStatus("idle");
 
       setSubmitError({

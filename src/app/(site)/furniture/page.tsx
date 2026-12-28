@@ -338,7 +338,7 @@ export default async function FurniturePage() {
 
                   <div className={styles.heroActions}>
                     <Link
-                      href="/contacts?from=furniture#lead-form"
+                      data-estimate="page" href="/contacts?from=furniture#lead-form"
                       className={styles.primaryButton}
                     >
                       <span>Розрахувати вартість</span>
@@ -807,7 +807,7 @@ export default async function FurniturePage() {
 
                   <div className={styles.ctaActions}>
                     <Link
-                      href="/contacts?from=furniture#lead-form"
+                      data-estimate="page" href="/contacts?from=furniture#lead-form"
                       className={styles.ctaButton}
                     >
                       <span>Розрахувати вартість</span>

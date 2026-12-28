@@ -1,6 +1,10 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
+import { watchSessionStart } from "./sessionStart";
+import { watchProject } from "./projectViews";
+import { listenForContactClicks } from "./contactClicks";
 
 const KEY = "4home:first-touch:v1";
 const publicPath =
@@ -117,8 +121,19 @@ export function getFirstTouch(): Touch | null {
 }
 
 export function FirstTouchTracker() {
+  const pathname = usePathname();
+  const visit = useRef<string | null>(null);
+  useEffect(() => {
+    if (!pathname || !publicPath.test(pathname)) return;
+    return watchSessionStart(getFirstTouch, publicPath);
+  }, [pathname]);
+  useEffect(() => {
+    if (!pathname) return;
+    return watchProject(pathname, visit, getFirstTouch);
+  }, [pathname]);
   useEffect(() => {
     getFirstTouch();
+    return listenForContactClicks(getFirstTouch);
   }, []);
   return null;
 }

@@ -144,7 +144,7 @@ export default async function PortfolioPage() {
 
                 <div className={styles.finalActions}>
                   <ContextLink
-                    href="/contacts#lead-form"
+                    data-estimate="page" href="/contacts#lead-form"
                     className={styles.primaryButton}
                   >
                     <span>Розрахувати вартість</span>

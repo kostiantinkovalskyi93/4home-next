@@ -268,7 +268,7 @@ export default function MaterialsPage() {
 
                 <div className={styles.heroActions}>
                   <Link
-                    href="/contacts?from=materials#lead-form"
+                    data-estimate="page" href="/contacts?from=materials#lead-form"
                     className={styles.primaryButton}
                   >
                     <span>Розрахувати вартість</span>

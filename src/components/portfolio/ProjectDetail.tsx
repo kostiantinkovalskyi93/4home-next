@@ -17,6 +17,8 @@ export type ProjectDetailMedia = {
 };
 
 export type ProjectDetailData = {
+  id?: string;
+  slug?: string;
   title: string;
   category: string;
   shortDescription?: string | null;
@@ -87,7 +89,11 @@ export function ProjectDetail({ project, preview = false, editHref }: Props) {
         : styles.titleShort;
 
   return (
-    <main className={styles.page}>
+    <main
+      className={styles.page}
+      data-project-id={preview ? undefined : project.id}
+      data-project-slug={preview ? undefined : project.slug}
+    >
       {preview && (
         <div className={styles.previewBar}>
           <span>ПОПЕРЕДНІЙ ПЕРЕГЛЯД</span>
@@ -121,7 +127,7 @@ export function ProjectDetail({ project, preview = false, editHref }: Props) {
               description={project.shortDescription}
             />
             <div className={styles.summary}>
-              <ContextLink className={styles.primary} href="/contacts#lead-form">
+              <ContextLink className={styles.primary} data-estimate="project_top" href="/contacts#lead-form">
                 Розрахувати вартість <span aria-hidden="true">→</span>
               </ContextLink>
               {specs.length > 0 && (
@@ -234,7 +240,7 @@ export function ProjectDetail({ project, preview = false, editHref }: Props) {
               Надішліть посилання на цей проєкт і приблизні розміри. Підкажемо,
               як адаптувати конструкцію до вашого приміщення.
             </p>
-            <ContextLink className={styles.primary} href="/contacts#lead-form">
+            <ContextLink className={styles.primary} data-estimate="project_bottom" href="/contacts#lead-form">
               Розрахувати вартість <span aria-hidden="true">→</span>
             </ContextLink>
             <Link className={styles.back} href={categoryHref}>
