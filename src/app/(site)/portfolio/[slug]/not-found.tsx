@@ -1,3 +1,4 @@
+import { SiteArrow } from "@/components/ui/SiteArrow";
 import Link from "next/link";
 
 import styles from "./not-found.module.css";
@@ -19,7 +20,7 @@ export default function PortfolioProjectNotFound() {
         </p>
 
         <Link href="/portfolio">
-          ← До всіх робіт
+          <SiteArrow direction="left" inline /> До всіх робіт
         </Link>
       </section>
     </main>

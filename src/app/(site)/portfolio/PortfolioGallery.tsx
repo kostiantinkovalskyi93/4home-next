@@ -171,8 +171,8 @@ function ProjectCard({
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
               >
-                <path d="M3 10H16" />
-                <path d="M11.5 5.5L16 10L11.5 14.5" />
+                <path d="M3.5 10H16.5" />
+                <path d="M12 5.5L16.5 10L12 14.5" />
               </svg>
             </span>
           </div>

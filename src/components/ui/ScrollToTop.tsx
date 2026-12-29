@@ -71,7 +71,7 @@ export function ScrollToTop() {
         viewBox="0 0 24 24"
         aria-hidden="true"
       >
-        <path d="M6 14.5 12 8.5l6 6" />
+        <path d="M6 15 12 9l6 6" />
       </svg>
     </button>
   );

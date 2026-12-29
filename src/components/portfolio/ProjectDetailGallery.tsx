@@ -1,5 +1,6 @@
 "use client";
 
+import { SiteArrow } from "@/components/ui/SiteArrow";
 import Image from "next/image";
 import {
   useCallback,
@@ -257,7 +258,7 @@ export function ProjectDetailGallery({
             type="button"
             onClick={() => selectMedia(isVideo ? firstPhoto : firstVideo)}
           >
-            {isVideo ? "До фото" : "До відео"} <span aria-hidden="true">→</span>
+            {isVideo ? "До фото" : "До відео"} <span aria-hidden="true"><SiteArrow /></span>
           </button>
         )}
       </div>

@@ -1,3 +1,4 @@
+import { SiteArrow } from "@/components/ui/SiteArrow";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -169,7 +170,7 @@ export default async function AboutPage() {
                   className={styles.primaryButton}
                 >
                   Обговорити проєкт
-                  <span aria-hidden="true">→</span>
+                  <span aria-hidden="true"><SiteArrow /></span>
                 </Link>
               </div>
             </div>
@@ -300,7 +301,7 @@ export default async function AboutPage() {
             <Reveal delay={140}>
               <div className={styles.journeyIndex} aria-hidden="true">
                 <span>01</span>
-                <span className={styles.journeyArrow}>→</span>
+                <span className={styles.journeyArrow}><SiteArrow /></span>
                 <span>04</span>
               </div>
             </Reveal>
@@ -339,7 +340,7 @@ export default async function AboutPage() {
 
               <Link href="/portfolio" className={styles.textLink}>
                 Переглянути всі роботи
-                <span aria-hidden="true">→</span>
+                <span aria-hidden="true"><SiteArrow /></span>
               </Link>
             </div>
           </Reveal>
@@ -365,7 +366,7 @@ export default async function AboutPage() {
 
                     <div className={styles.projectCaption}>
                       <span>{project.label}</span>
-                      <span aria-hidden="true">↗</span>
+                      <span aria-hidden="true"><SiteArrow direction="upRight" /></span>
                     </div>
                   </div>
                 </Link>
@@ -400,7 +401,7 @@ export default async function AboutPage() {
 
               <Link href="/contacts?from=about#lead-form" className={styles.textLink}>
                 Надіслати запит
-                <span aria-hidden="true">→</span>
+                <span aria-hidden="true"><SiteArrow /></span>
               </Link>
             </div>
           </Reveal>
@@ -431,7 +432,7 @@ export default async function AboutPage() {
                   className={styles.finalButton}
                 >
                   <span>Обговорити проєкт</span>
-                  <span aria-hidden="true">→</span>
+                  <span aria-hidden="true"><SiteArrow /></span>
                 </Link>
                   <PhonePair
                     primary={CONTACTS.primaryPhone}

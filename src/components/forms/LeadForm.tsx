@@ -68,6 +68,7 @@ export type LeadSourceContext = {
 type LeadFormProps = {
   sourceContext?: LeadSourceContext | null;
   sourcePath?: string;
+  defaultComment?: string;
   defaultFurniture?: string;
   headingLevel?: "h1" | "h2";
 };
@@ -278,6 +279,7 @@ function getSubmitError({
 export function LeadForm({
   sourceContext: initialProject = null,
   sourcePath = "/contacts",
+  defaultComment = "",
   defaultFurniture = "Поки не визначився",
   headingLevel = "h2",
 }: LeadFormProps) {
@@ -296,6 +298,7 @@ export function LeadForm({
       : "";
   const initialValues = () => ({
     ...createInitialFormState(sourceContext),
+    comment: defaultComment,
     furnitureType: sourceContext
       ? getFurnitureTypeForSource(sourceContext)
       : defaultFurniture,

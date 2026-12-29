@@ -1,3 +1,4 @@
+import { SiteArrow } from "@/components/ui/SiteArrow";
 import Link from "next/link";
 import { ContextLink } from "@/components/common/ContextLink";
 
@@ -99,7 +100,7 @@ export function ProjectDetail({ project, preview = false, editHref }: Props) {
           <span>ПОПЕРЕДНІЙ ПЕРЕГЛЯД</span>
           <span>Так виглядатиме опублікована сторінка</span>
           {editHref && (
-            <Link href={editHref}>← Повернутися до редагування</Link>
+            <Link href={editHref}><SiteArrow direction="left" inline /> Повернутися до редагування</Link>
           )}
         </div>
       )}
@@ -128,7 +129,7 @@ export function ProjectDetail({ project, preview = false, editHref }: Props) {
             />
             <div className={styles.summary}>
               <ContextLink className={styles.primary} data-estimate="project_top" href="/contacts#lead-form">
-                Розрахувати вартість <span aria-hidden="true">→</span>
+                Розрахувати вартість <span aria-hidden="true"><SiteArrow /></span>
               </ContextLink>
               {specs.length > 0 && (
                 <dl className={styles.specs}>
@@ -241,14 +242,14 @@ export function ProjectDetail({ project, preview = false, editHref }: Props) {
               як адаптувати конструкцію до вашого приміщення.
             </p>
             <ContextLink className={styles.primary} data-estimate="project_bottom" href="/contacts#lead-form">
-              Розрахувати вартість <span aria-hidden="true">→</span>
+              Розрахувати вартість <span aria-hidden="true"><SiteArrow /></span>
             </ContextLink>
             <Link className={styles.back} href={categoryHref}>
-              Інші роботи в категорії →
+              Інші роботи в категорії <SiteArrow inline />
             </Link>
             {category && (
               <Link className={styles.back} href={service}>
-                Про виготовлення меблів →
+                Про виготовлення меблів <SiteArrow inline />
               </Link>
             )}
           </div>

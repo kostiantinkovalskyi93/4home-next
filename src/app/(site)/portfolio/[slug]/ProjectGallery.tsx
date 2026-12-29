@@ -1,5 +1,6 @@
 "use client";
 
+import { SiteArrow } from "@/components/ui/SiteArrow";
 import Image from "next/image";
 import {
   type CSSProperties,
@@ -361,7 +362,7 @@ export function ProjectGallery({
 
               <span className={styles.openHint}>
                 <span>Відкрити галерею</span>
-                <span aria-hidden="true">↗</span>
+                <span aria-hidden="true"><SiteArrow direction="upRight" /></span>
               </span>
             </span>
           </button>
@@ -471,7 +472,7 @@ export function ProjectGallery({
                 onClick={showPrevious}
                 aria-label="Попереднє фото"
               >
-                ←
+                <SiteArrow direction="left" />
               </button>
             )}
 
@@ -497,7 +498,7 @@ export function ProjectGallery({
                 onClick={showNext}
                 aria-label="Наступне фото"
               >
-                →
+                <SiteArrow />
               </button>
             )}
           </div>

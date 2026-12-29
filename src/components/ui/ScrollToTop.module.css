@@ -65,10 +65,6 @@
   transform: translateY(-2px) scale(1.04);
 }
 
-.button:hover .icon {
-  transform: translateY(-1px);
-}
-
 .button:active {
   transform: translateY(0) scale(0.97);
 }

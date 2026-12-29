@@ -1,3 +1,4 @@
+import { SiteArrow } from "@/components/ui/SiteArrow";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ContextLink } from "@/components/common/ContextLink";
@@ -110,9 +111,9 @@ export default async function PortfolioPage() {
         <div className={`container ${styles.pageContainer}`}>
           <p className={styles.sectionEyebrow}>МЕБЛІ НА ЗАМОВЛЕННЯ</p>
           <div className={styles.serviceLinks}>
-            <Link href="/kitchens">Кухні →</Link>
-            <Link href="/wardrobes">Шафи →</Link>
-            <Link href="/furniture">Інші меблі →</Link>
+            <Link href="/kitchens">Кухні <SiteArrow inline /></Link>
+            <Link href="/wardrobes">Шафи <SiteArrow inline /></Link>
+            <Link href="/furniture">Інші меблі <SiteArrow inline /></Link>
           </div>
         </div>
       </nav>
@@ -148,7 +149,7 @@ export default async function PortfolioPage() {
                     className={styles.primaryButton}
                   >
                     <span>Розрахувати вартість</span>
-                    <span aria-hidden="true">→</span>
+                    <span aria-hidden="true"><SiteArrow /></span>
                   </ContextLink>
                   <PhonePair
                     primary={CONTACTS.primaryPhone}

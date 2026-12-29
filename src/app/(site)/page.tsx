@@ -1,3 +1,4 @@
+import { SiteArrow } from "@/components/ui/SiteArrow";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -493,7 +494,7 @@ export default async function Home() {
                       </span>
 
                       <span className={styles.categoryArrow} aria-hidden="true">
-                        ↗
+                        <SiteArrow direction="upRight" />
                       </span>
                     </div>
 
@@ -506,7 +507,7 @@ export default async function Home() {
 
                       <span className={styles.categoryMore}>
                         Переглянути
-                        <span aria-hidden="true">→</span>
+                        <span aria-hidden="true"><SiteArrow /></span>
                       </span>
                     </div>
                   </Link>
@@ -537,7 +538,7 @@ export default async function Home() {
 
                 <Link href="/portfolio" className={styles.portfolioAllLink}>
                   Усі роботи
-                  <span aria-hidden="true">→</span>
+                  <span aria-hidden="true"><SiteArrow /></span>
                 </Link>
               </div>
             </div>
@@ -584,7 +585,7 @@ export default async function Home() {
                               className={styles.portfolioArrow}
                               aria-hidden="true"
                             >
-                              ↗
+                              <SiteArrow direction="upRight" />
                             </span>
                           </div>
 
@@ -611,7 +612,7 @@ export default async function Home() {
 
                 <Link href="/portfolio">
                   Перейти до портфоліо
-                  <span aria-hidden="true">→</span>
+                  <span aria-hidden="true"><SiteArrow /></span>
                 </Link>
               </div>
             )}
@@ -619,7 +620,7 @@ export default async function Home() {
             <div className={styles.portfolioMobileAction}>
               <Link href="/portfolio" className={styles.portfolioMobileLink}>
                 Переглянути всі роботи
-                <span aria-hidden="true">→</span>
+                <span aria-hidden="true"><SiteArrow /></span>
               </Link>
             </div>
           </div>
@@ -665,7 +666,7 @@ export default async function Home() {
             <div className={styles.processAction}>
               <Link href="/contacts?from=home#lead-form" className={styles.processButton}>
                 Обговорити проєкт
-                <span aria-hidden="true">→</span>
+                <span aria-hidden="true"><SiteArrow /></span>
               </Link>
             </div>
           </div>
@@ -694,7 +695,7 @@ export default async function Home() {
 
                 <Link href="/materials" className={styles.materialsLink}>
                   Детальніше про матеріали
-                  <span aria-hidden="true">→</span>
+                  <span aria-hidden="true"><SiteArrow /></span>
                 </Link>
               </div>
             </div>
@@ -756,7 +757,7 @@ export default async function Home() {
                 <div className={styles.aboutActions}>
                   <Link href="/about" className={styles.aboutLink}>
                     Детальніше про 4HOME
-                    <span aria-hidden="true">→</span>
+                    <span aria-hidden="true"><SiteArrow /></span>
                   </Link>
 
                   <Link href="/contacts?from=home#lead-form" className={styles.aboutButton}>
@@ -824,7 +825,7 @@ export default async function Home() {
                 <div className={styles.finalCtaActions}>
                   <Link data-estimate="page" href="/contacts?from=home#lead-form" className={styles.finalCtaPrimary}>
                     Розрахувати вартість
-                    <span aria-hidden="true">→</span>
+                    <span aria-hidden="true"><SiteArrow /></span>
                   </Link>
 
                   <a

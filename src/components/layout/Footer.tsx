@@ -1,3 +1,4 @@
+import { SiteArrow } from "@/components/ui/SiteArrow";
 import { ContextLink } from "@/components/common/ContextLink";
 
 import {
@@ -128,7 +129,7 @@ export function Footer() {
                   className={styles.externalArrow}
                   aria-hidden="true"
                 >
-                  ↗
+                  <SiteArrow direction="upRight" />
                 </span>
               </a>
 
@@ -147,7 +148,7 @@ export function Footer() {
                   className={styles.externalArrow}
                   aria-hidden="true"
                 >
-                  ↗
+                  <SiteArrow direction="upRight" />
                 </span>
               </a>
             </div>

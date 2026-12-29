@@ -1,3 +1,4 @@
+import { planningNote } from "../kitchens/planning";
 import type { Metadata } from "next";
 
 import { LeadForm } from "@/components/forms/LeadForm";
@@ -74,10 +75,13 @@ export default async function ContactsPage({
     : from === "kitchens" || from === "furniture"
       ? categories.get(from)
       : undefined;
+  const note =
+    from === "kitchens" ? planningNote(params.plan, params.extras) : "";
   return (
     <main>
       <LeadForm
-        key={sourcePath}
+        key={sourcePath + note}
+        defaultComment={note}
         headingLevel="h1"
         sourceContext={project}
         sourcePath={sourcePath}

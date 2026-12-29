@@ -965,9 +965,11 @@
     transition: none;
   }
 
-  .close:hover,
-  .lightArrow:hover {
+  .close:hover {
     transform: none;
+  }
+  .lightArrow:hover {
+    transform: translateY(-50%);
   }
 }
 

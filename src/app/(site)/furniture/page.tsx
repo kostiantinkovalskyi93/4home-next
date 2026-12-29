@@ -1,3 +1,4 @@
+import { SiteArrow } from "@/components/ui/SiteArrow";
 import { FaqAccordion } from "@/components/home/FaqAccordion";
 import { cache } from "react";
 import type { Metadata } from "next";
@@ -342,7 +343,7 @@ export default async function FurniturePage() {
                       className={styles.primaryButton}
                     >
                       <span>Розрахувати вартість</span>
-                      <span aria-hidden="true">→</span>
+                      <span aria-hidden="true"><SiteArrow /></span>
                     </Link>
 
                     <Link
@@ -352,7 +353,7 @@ export default async function FurniturePage() {
                       {heroProject
                         ? "Переглянути роботи"
                         : "Переглянути роботи"}
-                      <span aria-hidden="true">→</span>
+                      <span aria-hidden="true"><SiteArrow /></span>
                     </Link>
                   </div>
                 </div>
@@ -505,7 +506,7 @@ export default async function FurniturePage() {
                             className={styles.textLink}
                             href={`/portfolio/${item.project.slug}`}
                           >
-                            Переглянути проєкт <span aria-hidden="true">→</span>
+                            Переглянути проєкт <span aria-hidden="true"><SiteArrow /></span>
                           </Link>
                         )}
                       </div>
@@ -650,7 +651,7 @@ export default async function FurniturePage() {
                 <Reveal delay={100}>
                   <Link href="/portfolio" className={styles.textLink}>
                     Усе портфоліо
-                    <span aria-hidden="true">→</span>
+                    <span aria-hidden="true"><SiteArrow /></span>
                   </Link>
                 </Reveal>
               </div>
@@ -704,7 +705,7 @@ export default async function FurniturePage() {
                           className={styles.projectArrow}
                           aria-hidden="true"
                         >
-                          →
+                          <SiteArrow />
                         </span>
                       </div>
                     </Link>
@@ -735,7 +736,7 @@ export default async function FurniturePage() {
               <Reveal delay={90}>
                 <Link href="/process" className={styles.textLink}>
                   Детальніше про процес
-                  <span aria-hidden="true">→</span>
+                  <span aria-hidden="true"><SiteArrow /></span>
                 </Link>
               </Reveal>
             </div>
@@ -771,7 +772,7 @@ export default async function FurniturePage() {
                 Вартість меблів <span>та виготовлення</span>
               </h2>
               <Link className={styles.textLink} href="/contacts?from=furniture#lead-form">
-                Надіслати розміри <span aria-hidden="true">→</span>
+                Надіслати розміри <span aria-hidden="true"><SiteArrow /></span>
               </Link>
             </div>
             <FaqAccordion items={furnitureQuestions} />
@@ -811,7 +812,7 @@ export default async function FurniturePage() {
                       className={styles.ctaButton}
                     >
                       <span>Розрахувати вартість</span>
-                      <span aria-hidden="true">→</span>
+                      <span aria-hidden="true"><SiteArrow /></span>
                     </Link>
                     <PhonePair
                       primary={CONTACTS.primaryPhone}
