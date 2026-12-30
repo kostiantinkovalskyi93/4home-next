@@ -1,3 +1,4 @@
+import { portfolioImageUrl } from "@/lib/portfolio-image-url";
 import { getPublishedPortfolioProjects } from "@/lib/portfolio-db";
 import { SITE_URL } from "@/lib/site";
 
@@ -21,7 +22,7 @@ export async function GET() {
       const images = project.images
         .map(
           (image) =>
-            `    <image:image>\n      <image:loc>${escapeXml(image.src)}</image:loc>\n    </image:image>`,
+            `    <image:image>\n      <image:loc>${escapeXml(portfolioImageUrl(project.id, project.slug, image.src))}</image:loc>\n    </image:image>`,
         )
         .join("\n");
 
@@ -34,7 +35,7 @@ export async function GET() {
   return new Response(xml, {
     headers: {
       "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400",
+      "Cache-Control": "public, max-age=0, s-maxage=300, must-revalidate",
     },
   });
 }

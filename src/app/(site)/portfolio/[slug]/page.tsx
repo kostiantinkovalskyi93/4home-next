@@ -1,3 +1,4 @@
+import { portfolioImageUrl } from "@/lib/portfolio-image-url";
 import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -102,12 +103,8 @@ export default async function Page({ params }: Props) {
     description,
     url: projectUrl,
     genre: project.category,
-    image: Array.from(
-      new Set(
-        [project.coverImage, ...project.images.map(({ src }) => src)]
-          .filter(Boolean)
-          .map((src) => new URL(src, SITE_URL).href),
-      ),
+    image: project.images.map(({ src }) =>
+      portfolioImageUrl(project.id, project.slug, src),
     ),
     creator: {
       "@type": "LocalBusiness",
