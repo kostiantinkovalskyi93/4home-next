@@ -52,10 +52,11 @@ export default async function KitchensPage() {
     .filter((project) => project.category === "Кухні")
     .reverse();
 
-  const projects = kitchenProjects.map(({ slug, title, coverImage }) => ({
+  const projects = kitchenProjects.map(({ slug, title, coverImage, images }) => ({
     slug,
     title,
     image: coverImage,
+    alt: images[0]?.alt || title,
   }));
   const featured = projects.find((p) => p.slug === "suchasna-kutova-kukhnya");
   return (

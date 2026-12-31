@@ -391,7 +391,7 @@ export default async function Home() {
                 {heroProject ? (
                   <Image
                     src={heroProject.coverImage}
-                    alt={`${heroProject.title} — 4HOME`}
+                    alt={heroProject.images[0]?.alt || heroProject.title}
                     fill
                     priority
                     fetchPriority="high"
@@ -567,7 +567,7 @@ export default async function Home() {
                           <div className={styles.portfolioImageWrapper}>
                             <Image
                               src={project.coverImage}
-                              alt={`${project.title} — 4HOME`}
+                              alt={project.images[0]?.alt || project.title}
                               fill
                               sizes={
                                 featured

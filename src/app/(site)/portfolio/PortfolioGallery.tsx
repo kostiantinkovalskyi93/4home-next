@@ -140,7 +140,7 @@ function ProjectCard({
         <div className={styles.imageWrapper}>
           <Image
             src={project.coverImage}
-            alt={project.images.find((image) => image.src === project.coverImage)?.alt || project.title}
+            alt={project.images[0]?.alt || project.title}
             fill
             sizes={layout.sizes}
             className={styles.image}

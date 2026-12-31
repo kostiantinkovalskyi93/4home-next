@@ -7,7 +7,7 @@ import { plans, options } from "./planning";
 import { flow, parts, questions, textures } from "./content";
 import "./kitchens.css";
 
-type Project = { slug: string; title: string; image: string };
+type Project = { slug: string; title: string; alt: string; image: string };
 const number = (i: number) => String(i + 1).padStart(2, "0");
 function Controls({
   move,
@@ -244,7 +244,7 @@ export default function Kitchen({ projects }: { projects: Project[] }) {
               <Image
                 key={hero.slug}
                 src={hero.image}
-                alt={hero.title}
+                alt={hero.alt}
                 width={1200}
                 height={900}
                 sizes="(max-width:760px) 90vw, 54vw"
@@ -432,7 +432,7 @@ export default function Kitchen({ projects }: { projects: Project[] }) {
                               : "kPrevious"
                         }
                         src={project.image}
-                        alt={activePhoto ? project.title : ""}
+                        alt={activePhoto ? project.alt : ""}
                         aria-hidden={!activePhoto}
                         width={1200}
                         height={900}
@@ -539,7 +539,7 @@ export default function Kitchen({ projects }: { projects: Project[] }) {
       <section className="white split story">
         <Image
           src={glass?.image ?? "/images/materials/material-facades.webp"}
-          alt={glass?.title ?? "Фасади"}
+          alt={glass?.alt ?? "Фасади"}
           width={900}
           height={1100}
         />

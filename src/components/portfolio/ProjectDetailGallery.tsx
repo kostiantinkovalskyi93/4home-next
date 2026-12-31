@@ -334,7 +334,7 @@ export function ProjectDetailGallery({
               aria-label={
                 mediaItem.type === "video"
                   ? `Відео ${index + 1}`
-                  : `Фото ${index + 1}`
+                  : `Фото ${index + 1} · ${mediaItem.alt}`
               }
               aria-current={index === active ? "true" : undefined}
             >
@@ -497,7 +497,7 @@ export function ProjectDetailGallery({
                   aria-label={
                     mediaItem.type === "video"
                       ? `Показати відео ${index + 1}`
-                      : `Показати фото ${index + 1}`
+                      : `Показати фото ${index + 1} · ${mediaItem.alt}`
                   }
                   aria-current={index === active ? "true" : undefined}
                 >

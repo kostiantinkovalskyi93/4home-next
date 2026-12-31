@@ -65,6 +65,7 @@ type MediaRow = {
   id: string;
   project_id: string;
   media_type: "photo" | "video";
+  alt_text: string | null;
   web_path: string | null;
   card_path: string | null;
   video_poster_path: string | null;
@@ -83,7 +84,7 @@ const PROJECT_COLUMNS =
   "id, slug, title, category, wardrobe_type, short_description, client_task, solution, materials, hardware, features, year, location, color, production_term, sort_order";
 
 const MEDIA_COLUMNS =
-  "id, project_id, media_type, web_path, card_path, video_poster_path, storage_provider, bunny_video_id, sort_order, is_cover, processing_status";
+  "id, project_id, media_type, alt_text, web_path, card_path, video_poster_path, storage_provider, bunny_video_id, sort_order, is_cover, processing_status";
 
 function mapCategory(
   project: ProjectRow,
@@ -200,16 +201,21 @@ function buildPublicProject(
     cover.card_path,
   );
 
+  // Number only photos, even when a video precedes a photo in mixed media.
+  const photoAlts = new Map(orderedPhotos.map((item, index) => [
+    item.id,
+    item.alt_text?.trim() || (index === 0
+      ? `${project.title} — 4HOME`
+      : `${project.title} — фото ${index + 1}`),
+  ] as const));
+
   const images: PublicPortfolioImage[] =
-    orderedPhotos.map((item, index) => ({
+    orderedPhotos.map((item) => ({
       src: getPublicUrl(
         "portfolio-public",
         item.web_path!,
       ),
-      alt:
-        index === 0
-          ? `${project.title} — 4HOME`
-          : `${project.title} — фото ${index + 1}`,
+      alt: photoAlts.get(item.id) ?? project.title,
     }));
 
   const mixedMedia: PublicPortfolioMedia[] =
@@ -217,9 +223,7 @@ function buildPublicProject(
       const alt =
         item.media_type === "video"
           ? `${project.title} — відео ${index + 1}`
-          : index === 0
-            ? `${project.title} — 4HOME`
-            : `${project.title} — фото ${index + 1}`;
+          : photoAlts.get(item.id) ?? project.title;
 
       if (item.media_type === "photo") {
         if (!item.web_path) {
